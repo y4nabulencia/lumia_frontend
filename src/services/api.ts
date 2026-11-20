@@ -74,6 +74,7 @@ export interface SearchResult {
     created_at?: string;
     uploaded_by?: string;
     uploader_role?: string;
+    approved_by?: string;
     status?: string;
   };
 }

@@ -3312,35 +3312,26 @@ watch(
 <style scoped>
 /* ── Modern Layout & Design System ── */
 .mgmt {
-  --blue: #3b82f6;
-  --blue-dim: rgba(59, 130, 246, 0.1);
-  --orange: #f97316;
-  --orange-dim: rgba(249, 115, 22, 0.1);
-  --purple: #8b5cf6;
-  --purple-dim: rgba(139, 92, 246, 0.1);
-  --green: #00a651;
-  --green-dim: rgba(0, 166, 81, 0.15);
-  --amber: #f59e0b;
-  --amber-dim: rgba(245, 158, 11, 0.1);
-  --red: #ef4444;
-  --red-dim: rgba(239, 68, 68, 0.1);
+  --blue: #2563eb;
+  --blue-dim: rgba(37, 99, 235, 0.1);
+  --orange: #ea580c;
+  --orange-dim: rgba(234, 88, 12, 0.1);
+  --purple: #7c3aed;
+  --purple-dim: rgba(124, 58, 237, 0.1);
+  --green: var(--brand-primary);
+  --green-dim: var(--brand-soft);
+  --amber: var(--warning);
+  --amber-dim: var(--amber-dim);
+  --red: var(--danger);
+  --red-dim: var(--red-bg);
 
-  --bg-primary: #ffffff;
-  --bg-secondary: #f8fafc;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-tertiary: #94a3b8;
-  --border-color: rgba(0, 166, 81, 0.12);
-  --border-hover: rgba(0, 166, 81, 0.25);
-  --card-bg: rgba(255, 255, 255, 0.7);
-  --sidebar-bg: rgba(255, 255, 255, 0.85);
-  --topbar-bg: rgba(255, 255, 255, 0.8);
-  --shadow-sm: 0 2px 8px -1px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 10px 25px -5px rgba(0, 166, 81, 0.04), 0 8px 16px -6px rgba(0, 0, 0, 0.02);
-  --shadow-lg: 0 20px 40px -10px rgba(0, 0, 0, 0.08);
+  --border-hover: var(--border-strong);
+  --card-bg: var(--bg-secondary);
+  --sidebar-bg: var(--bg-secondary);
+  --topbar-bg: var(--navbar-bg);
 
   /* Review Screen variables mapping */
-  --green-dk: var(--green);
+  --green-dk: var(--brand-strong);
   --ink: var(--text-primary);
   --ink-2: var(--text-secondary);
   --ink-3: var(--text-tertiary);
@@ -3348,41 +3339,34 @@ watch(
   --surface: var(--bg-primary);
   --paper: var(--bg-secondary);
 
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-sans);
   display: flex;
-  height: calc(100vh - 64px);
+  min-height: calc(100vh - 64px);
   background: var(--bg-primary);
   color: var(--text-primary);
-  transition: background-color 0.3s ease, color 0.3s ease;
-  overflow: hidden;
-  font-size: 0.88rem;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  overflow-x: clip;
+  font-size: 0.9rem;
 }
 
 .dark .mgmt {
   --blue: #60a5fa;
-  --blue-dim: rgba(96, 165, 250, 0.15);
+  --blue-dim: rgba(96, 165, 250, 0.14);
   --orange: #fb923c;
-  --orange-dim: rgba(251, 146, 60, 0.15);
+  --orange-dim: rgba(251, 146, 60, 0.14);
   --purple: #a78bfa;
-  --purple-dim: rgba(167, 139, 250, 0.15);
-  --green: #00c853;
-  --green-dim: rgba(0, 200, 83, 0.15);
+  --purple-dim: rgba(167, 139, 250, 0.14);
+  --green: var(--brand-primary);
+  --green-dim: var(--brand-soft);
   --amber: #fbbf24;
-  --amber-dim: rgba(251, 191, 36, 0.15);
+  --amber-dim: rgba(251, 191, 36, 0.14);
   --red: #f87171;
-  --red-dim: rgba(248, 113, 113, 0.15);
+  --red-dim: rgba(248, 113, 113, 0.14);
 
-  --bg-primary: #0a0a0a;
-  --bg-secondary: #121212;
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-tertiary: #64748b;
-  --border-color: rgba(255, 255, 255, 0.06);
-  --border-hover: rgba(0, 200, 83, 0.2);
-  --card-bg: rgba(18, 18, 18, 0.7);
-  --sidebar-bg: rgba(10, 10, 10, 0.85);
-  --topbar-bg: rgba(10, 10, 10, 0.8);
-  --shadow-sm: 0 2px 8px -1px rgba(0, 0, 0, 0.2);
+  --border-hover: var(--brand-primary);
+  --card-bg: var(--bg-secondary);
+  --sidebar-bg: var(--bg-secondary);
+  --topbar-bg: var(--navbar-bg);
   --shadow-md: 0 10px 25px -5px rgba(0, 200, 83, 0.03), 0 8px 16px -6px rgba(0, 0, 0, 0.3);
   --shadow-lg: 0 20px 40px -10px rgba(0, 0, 0, 0.5);
 }
@@ -6581,41 +6565,40 @@ page-panel-title h4 {
   --orange-dim: rgba(249, 115, 22, 0.1);
   --purple: #8b5cf6;
   --purple-dim: rgba(139, 92, 246, 0.1);
-  --green: #00a651;
-  --green-dim: rgba(0, 166, 81, 0.15);
-  --amber: #f59e0b;
-  --amber-dim: rgba(245, 158, 11, 0.1);
-  --red: #ef4444;
-  --red-dim: rgba(239, 68, 68, 0.1);
+  --green: var(--brand-primary);
+  --green-dim: var(--brand-soft);
+  --amber: var(--warning);
+  --amber-dim: rgba(217, 119, 6, 0.12);
+  --red: var(--danger);
+  --red-dim: var(--red-bg);
 }
 
 .dark .modal-overlay {
   --blue: #60a5fa;
-  --blue-dim: rgba(96, 165, 250, 0.15);
+  --blue-dim: rgba(96, 165, 250, 0.14);
   --orange: #fb923c;
-  --orange-dim: rgba(251, 146, 60, 0.15);
+  --orange-dim: rgba(251, 146, 60, 0.14);
   --purple: #a78bfa;
-  --purple-dim: rgba(167, 139, 250, 0.15);
-  --green: #00c853;
-  --green-dim: rgba(0, 200, 83, 0.15);
+  --purple-dim: rgba(167, 139, 250, 0.14);
+  --green: var(--brand-primary);
+  --green-dim: var(--brand-soft);
   --amber: #fbbf24;
-  --amber-dim: rgba(251, 191, 36, 0.15);
+  --amber-dim: rgba(251, 191, 36, 0.14);
   --red: #f87171;
-  --red-dim: rgba(248, 113, 113, 0.15);
+  --red-dim: rgba(248, 113, 113, 0.14);
 }
 
 .modal-card {
-  background: var(--card-bg);
-  backdrop-filter: blur(25px);
+  background: var(--bg-secondary);
   border: 1px solid var(--border-color);
-  border-radius: 20px;
+  border-radius: 12px;
   width: 100%;
   max-width: 580px;
   box-shadow: var(--shadow-lg);
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  animation: modal-enter 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: modal-enter 0.2s ease-out;
 }
 
 @keyframes modal-enter {

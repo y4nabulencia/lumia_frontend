@@ -1182,9 +1182,9 @@ onMounted(loadSampleDocs)
 <style scoped>
 /* ── Tokens ──────────────────────────────────────────────────── */
 .up-page {
-  --green: var(--accent-primary, #00a651);
-  --green-dk: var(--accent-primary, #00a651);
-  --green-dim: rgba(0, 166, 81, 0.08);
+  --green: var(--brand-primary);
+  --green-dk: var(--brand-strong);
+  --green-dim: var(--brand-soft);
   --ink: var(--text-primary);
   --ink-2: var(--text-secondary);
   --ink-3: var(--text-tertiary);
@@ -1192,9 +1192,9 @@ onMounted(loadSampleDocs)
   --surface: var(--bg-primary);
   --paper: var(--bg-secondary);
 
-  min-height: 100vh;
+  min-height: calc(100vh - 64px);
   background: var(--surface);
-  font-family: 'Source Sans 3', sans-serif;
+  font-family: var(--font-sans);
   color: var(--ink);
   display: flex;
   flex-direction: column;
@@ -1203,22 +1203,22 @@ onMounted(loadSampleDocs)
 /* ── Top bar ─────────────────────────────────────────────────── */
 .up-topbar {
   position: sticky;
-  top: 0;
-  z-index: 100;
+  top: 64px;
+  z-index: 90;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
   padding: 0.75rem 2rem;
-  background: rgba(var(--bg-secondary-rgb, 255, 255, 255), 0.75);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: var(--navbar-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--rule);
-  transition: all 0.3s ease;
+  transition: background-color 0.2s ease;
 }
 
 .dark .up-topbar {
-  background: rgba(15, 15, 15, 0.75);
+  background: var(--navbar-bg);
 }
 
 .up-topbar-left {

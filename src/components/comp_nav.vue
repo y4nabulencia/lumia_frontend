@@ -303,9 +303,16 @@ const accessSectionExpanded = ref(true);
         <RouterLink :to="{ name: 'explore' }" class="nav-item">Explore</RouterLink>
         <RouterLink :to="{ name: 'about' }" class="nav-item">About</RouterLink>
         <RouterLink
+          v-if="isLoggedIn"
+          :to="{ name: 'upload' }"
+          class="nav-item"
+        >
+          Upload
+        </RouterLink>
+        <RouterLink
           v-if="isLoggedIn && isStaff"
           :to="{ name: 'management' }"
-          class="nav-item nav-item--active nav-item--mgmt"
+          class="nav-item nav-item--mgmt"
         >
           Management
         </RouterLink>
@@ -716,30 +723,30 @@ const accessSectionExpanded = ref(true);
 }
 
 .global-navbar.is-scrolled {
-  background: rgba(255, 255, 255, 0.8) !important;
-  backdrop-filter: blur(20px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
-  border-bottom: 1.5px solid var(--border-color);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  background: var(--navbar-bg) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
 }
 
 .dark .global-navbar.is-scrolled {
-  background: rgba(5, 5, 5, 0.75) !important;
-  backdrop-filter: blur(20px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+  background: var(--navbar-bg) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
 }
 
-/* Subtle top-border accent to match the institutional theme */
+/* Subtle top-border accent */
 .global-navbar::before {
   content: "";
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  height: 3px;
-  background: var(--accent-primary);
+  height: 2px;
+  background: var(--brand-primary);
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.2s ease;
 }
 
 .global-navbar.is-scrolled::before {

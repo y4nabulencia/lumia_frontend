@@ -1,43 +1,57 @@
 import { jsPDF } from 'jspdf'
 import type { Paper, ImradBlock } from './api'
+import sourceSansRegularUrl from '../assets/fonts/SourceSans3-Regular.ttf?url'
+import sourceSansBoldUrl from '../assets/fonts/SourceSans3-Bold.ttf?url'
 
-// ── Mirrors parseSummaryBlocks() in detail_win.vue exactly ───────────────────
-function parseSummaryBlocks(text: string): { heading: string; body: string }[] {
-  if (!text) return []
-  const lines = text.split('\n')
-  const blocks: { heading: string; body: string }[] = []
-  let current: { heading: string; body: string } | null = null
-  for (const line of lines) {
-    const trimmed = line.trim()
-    if (!trimmed) continue
-    const isHeading =
-      trimmed.length <= 80 &&
-      !trimmed.endsWith('.') &&
-      !trimmed.endsWith(',') &&
-      /^[A-Z]/.test(trimmed) &&
-      !/[a-z]{20,}/.test(trimmed)
-    if (isHeading && lines.indexOf(line) < lines.length - 1) {
-      if (current) blocks.push(current)
-      current = { heading: trimmed, body: '' }
-    } else {
-      if (!current) current = { heading: '', body: '' }
-      current.body += (current.body ? ' ' : '') + trimmed
-    }
-  }
-  if (current) blocks.push(current)
-  return blocks.filter((b) => b.body.trim())
+// ── A4 Publication Journal Geometry (72 DPI points) ──────────────────────────
+const A4_WIDTH = 595.28
+const A4_HEIGHT = 841.89
+
+const MARGIN_X = 56 // ~0.78" balanced journal margins
+const MARGIN_TOP = 64
+const MARGIN_BOTTOM = 60
+const CONTENT_WIDTH = A4_WIDTH - MARGIN_X * 2
+const COLUMN_GAP = 20
+const COLUMN_WIDTH = (CONTENT_WIDTH - COLUMN_GAP) / 2
+
+// ── Emerald & Editorial Ink Palette (DESIGN.md) ──────────────────────────────
+const COLOR_INK: [number, number, number] = [16, 36, 30]        // #10241E deep ink
+const COLOR_MUTED: [number, number, number] = [84, 108, 100]    // #546C64 secondary ink
+const COLOR_EMERALD_DK: [number, number, number] = [6, 78, 59]  // #064E3B strong emerald
+const COLOR_EMERALD: [number, number, number] = [16, 185, 129]  // #10B981 primary emerald
+const COLOR_SOFT_BG: [number, number, number] = [242, 250, 246] // #F2FAF6 subtle abstract surface
+const COLOR_RULE: [number, number, number] = [208, 224, 217]    // #D0E0D9 hairline rule
+
+// ── Typography Constants ─────────────────────────────────────────────────────
+const FONT_SERIF = 'times'
+const FONT_UNICODE = 'SourceSans3'
+const STYLE_NORMAL = 'normal'
+const STYLE_BOLD = 'bold'
+const STYLE_ITALIC = 'italic'
+
+// ── Text & Block Helpers ─────────────────────────────────────────────────────
+
+function sanitizeForPdf(text: string): string {
+  if (!text) return ''
+  return text
+    .replace(/X̄|x̄|X\u0305|x\u0305/g, 'x-bar')
+    .replace(/ȳ|Ȳ|Y\u0305|y\u0305/g, 'y-bar')
+    .replace(/n̄|N̄|N\u0305|n\u0305/g, 'n-bar')
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/\u2013/g, '-')
+    .replace(/\u2014/g, '--')
+    .replace(/\u2026/g, '...')
+    .replace(/\u00A0/g, ' ')
+    .replace(/\r\n/g, '\n')
 }
 
-// ── Strip [[TABLE_IMAGE:X]] / [TABLE_IMAGE:X] markers and trailing back-matter ──
 function stripMarkers(text: string): string {
   if (!text) return ''
-  
-  // Truncate at Appendix/Annex/Curriculum Vitae / back-matter headers
   const lines = text.split('\n')
   const cleaned: string[] = []
   for (const line of lines) {
-    const trimmed = line.trim()
-    const lower = trimmed.toLowerCase()
+    const lower = line.trim().toLowerCase()
     if (
       lower.startsWith('appendix') ||
       lower.startsWith('annex') ||
@@ -49,42 +63,35 @@ function stripMarkers(text: string): string {
     }
     cleaned.push(line)
   }
-  const cleanedText = cleaned.join('\n').trim()
-
-  return (
-    cleanedText
-      .replace(/\[{1,2}(?:TABLE|FIGURE)_IMAGE:.*?\]{1,2}/gi, '')
-      // Collapse multiple horizontal spaces but PRESERVE newlines
-      .replace(/[^\S\n]{2,}/g, ' ')
-      // Collapse 3+ newlines into 2 (standard paragraph break)
-      .replace(/\n{3,}/g, '\n\n')
-      .trim()
-  )
+  return cleaned
+    .join('\n')
+    .replace(/\[{1,2}(?:TABLE|FIGURE)_IMAGE:.*?\]{1,2}/gi, '')
+    .replace(/\[\[SUBHEADING:(.*?)\]\]/gi, '\n\n$1\n')
+    .replace(/[^\S\n]{2,}/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
 }
 
-/**
- * Mirrors normalizeBlocks() in detail_win.vue.
- * Ensures table-label is always immediately followed by its table-image,
- * and removes exact consecutive duplicate blocks.
- */
 function normalizeBlocks(blocks: ImradBlock[]): ImradBlock[] {
   if (!blocks.length) return blocks
-  // Step 1: Remove exact consecutive duplicates
-  const deduped: ImradBlock[] = blocks.filter((block: ImradBlock, idx: number) => {
+  const deduped: ImradBlock[] = blocks.filter((block, idx) => {
     if (idx === 0) return true
-    const prev: ImradBlock = blocks[idx - 1] as ImradBlock
+    const prev = blocks[idx - 1] as ImradBlock
     return !(prev.type === block.type && prev.text === block.text)
   })
-  // Step 2: Pair table-label with its immediately following table-image
   const result: ImradBlock[] = []
   let i = 0
   while (i < deduped.length) {
-    const block: ImradBlock = deduped[i] as ImradBlock
+    const block = deduped[i] as ImradBlock
     if (block.type === 'table-label') {
       result.push(block)
       i++
       const pending: ImradBlock[] = []
-      while (i < deduped.length && (deduped[i] as ImradBlock).type !== 'table-image' && (deduped[i] as ImradBlock).type !== 'table-label') {
+      while (
+        i < deduped.length &&
+        (deduped[i] as ImradBlock).type !== 'table-image' &&
+        (deduped[i] as ImradBlock).type !== 'table-label'
+      ) {
         pending.push(deduped[i] as ImradBlock)
         i++
       }
@@ -103,156 +110,81 @@ function normalizeBlocks(blocks: ImradBlock[]): ImradBlock[] {
   return result
 }
 
-/**
- * Unicode sanitiser for jsPDF
- * Even with custom fonts, some complex combining characters (like x-bar)
- * are better handled as readable ASCII to ensure perfect alignment.
- */
-function sanitizeForPdf(text: string): string {
-  if (!text) return ''
-  return (
-    text
-      // ── Statistical / Math approximations for better alignment ──────────
-      .replace(/X̄|x̄|X\u0305|x\u0305/g, 'x-bar')
-      .replace(/ȳ|Ȳ|Y\u0305|y\u0305/g, 'y-bar')
-      .replace(/n̄|N̄|N\u0305|n\u0305/g, 'n-bar')
-      // ── Typographic punctuation (safe replacements) ─────────────────────
-      .replace(/[\u2018\u2019]/g, "'") // curly single quotes
-      .replace(/[\u201C\u201D]/g, '"') // curly double quotes
-      .replace(/\u2013/g, '-') // en dash
-      .replace(/\u2014/g, '--') // em dash
-      .replace(/\u2026/g, '...') // ellipsis
-      .replace(/\u00A0/g, ' ') // non-breaking space
-  )
-}
-
-// ── Inverted Pyramid Title ─────────────────────────────────────────────────────
-// Splits a title into lines where each line is shorter than the previous,
-// producing a top-heavy inverted pyramid shape regardless of title length.
 function getPyramidTitleLines(title: string): string[] {
   if (!title) return []
-
   const words = title.trim().split(/\s+/)
   const total = words.length
-
-  // Very short titles: single line
-  if (total <= 3) return [words.join(' ')]
+  if (total <= 4) return [words.join(' ')]
 
   const charLen = title.length
-
-  // Base the number of lines on character length.
-  const numLines = charLen <= 45 ? 2 : charLen <= 80 ? 3 : charLen <= 115 ? 4 : 5
-
-  const shareWeights: number[] = []
-  for (let i = numLines; i >= 1; i--) shareWeights.push(i)
-  const shareSum = shareWeights.reduce((a, b) => a + b, 0)
-
-  // Character budgets per line (descending)
-  const budgets = shareWeights.map((w) => Math.floor((w / shareSum) * charLen))
+  const numLines = charLen <= 48 ? 2 : charLen <= 85 ? 3 : charLen <= 125 ? 4 : 5
+  const weights: number[] = []
+  for (let i = numLines; i >= 1; i--) weights.push(i)
+  const sum = weights.reduce((a, b) => a + b, 0)
+  const budgets = weights.map((w) => Math.floor((w / sum) * charLen))
 
   const lines: string[] = []
-  let wi = 0 // word index
-
+  let wi = 0
   for (let li = 0; li < numLines; li++) {
     if (wi >= total) break
     const remaining = numLines - li - 1
     const wordsLeft = total - wi
-
-    // Last line: take all remaining words
     if (li === numLines - 1 || wordsLeft <= remaining) {
       lines.push(words.slice(wi).join(' '))
-      wi = total
       break
     }
-
-    const budget = budgets[li]
-    if (budget === undefined) break
-
+    const budget = budgets[li] ?? charLen
     let count = 0
     let len = 0
     while (wi + count < total - remaining) {
       const word = words[wi + count]
       if (!word) break
-
-      const wordLen = word.length + (count > 0 ? 1 : 0)
-      if (count > 0 && len + wordLen > budget) break
-      len += wordLen
+      const wLen = word.length + (count > 0 ? 1 : 0)
+      if (count > 0 && len + wLen > budget) break
+      len += wLen
       count++
     }
     count = Math.max(1, count)
     lines.push(words.slice(wi, wi + count).join(' '))
     wi += count
   }
-
-  return lines.filter((l) => l.length > 0)
+  return lines.filter(Boolean)
 }
 
-/**
- * PDF Export Service
- * ------------------
- * Generates a professionally formatted A4 IMRAD document from paper data.
- * Now supports a 2-column layout for the main body.
- */
+function detectImageFormat(dataUrl: string): 'JPEG' | 'PNG' {
+  if (dataUrl.startsWith('data:image/png')) return 'PNG'
+  return 'JPEG'
+}
 
-// A4 Dimensions in points (72 DPI)
-const A4_WIDTH = 595.28
-const A4_HEIGHT = 841.89
-
-// Official Thesis Margins (Inches to Points: 1" = 72pt)
-const MARGIN_LEFT = 108 // 1.5"
-const MARGIN_RIGHT = 72 // 1.0"
-const MARGIN_TOP = 72 // 1.0"
-const MARGIN_BOTTOM = 72 // 1.0"
-
-const CONTENT_WIDTH = A4_WIDTH - MARGIN_LEFT - MARGIN_RIGHT
-
-// Column configuration
-const COLUMN_GAP = 20
-const COLUMN_WIDTH = (CONTENT_WIDTH - COLUMN_GAP) / 2
-
-// Fonts
-const FONT_MAIN = 'times'
-const FONT_UNICODE = 'SourceSans3' // Used only for symbols
-const FONT_BOLD = 'bold'
-const FONT_NORMAL = 'normal'
-const FONT_ITALIC = 'italic'
+// ── Main Export Service ──────────────────────────────────────────────────────
 
 export const pdfExportService = {
-  /**
-   * Internal helper to fetch and register fonts
-   */
-  async registerFonts(doc: jsPDF) {
+  async registerFonts(doc: jsPDF): Promise<boolean> {
     const fonts = [
-      { file: 'SourceSans3-Regular.ttf', name: 'SourceSans3', style: 'normal' },
-      { file: 'SourceSans3-Bold.ttf', name: 'SourceSans3', style: 'bold' },
+      { url: sourceSansRegularUrl, file: 'SourceSans3-Regular.ttf', style: STYLE_NORMAL },
+      { url: sourceSansBoldUrl, file: 'SourceSans3-Bold.ttf', style: STYLE_BOLD },
     ]
-
+    let loaded = false
     for (const f of fonts) {
       try {
-        const response = await fetch(`/src/assets/fonts/${f.file}`)
-        if (!response.ok) throw new Error(`Font ${f.file} not found`)
-        const buffer = await response.arrayBuffer()
-
-        // Convert to Base64
-        let binary = ''
+        const res = await fetch(f.url)
+        if (!res.ok) continue
+        const buffer = await res.arrayBuffer()
         const bytes = new Uint8Array(buffer)
-        const len = bytes.byteLength
-        for (let i = 0; i < len; i++) {
+        let binary = ''
+        for (let i = 0; i < bytes.byteLength; i++) {
           binary += String.fromCharCode(bytes[i] as number)
         }
-        const base64 = window.btoa(binary)
-
-        doc.addFileToVFS(f.file, base64)
-        doc.addFont(f.file, f.name, f.style)
-      } catch (e) {
-        console.error('Failed to load font:', e)
+        doc.addFileToVFS(f.file, window.btoa(binary))
+        doc.addFont(f.file, FONT_UNICODE, f.style)
+        loaded = true
+      } catch {
+        // Fallback safely to built-in Times serif
       }
     }
+    return loaded
   },
 
-  /**
-   * Generates and downloads the PDF
-   */
   async downloadPaper(paper: Paper) {
     const doc = new jsPDF({
       orientation: 'portrait',
@@ -260,394 +192,530 @@ export const pdfExportService = {
       format: 'a4',
     })
 
-    // Load custom fonts to support Unicode symbols (Sigma, etc.)
-    await this.registerFonts(doc)
+    const hasUnicodeFont = await this.registerFonts(doc)
 
     let y = MARGIN_TOP
-    let currentColumn = 0 // 0 for left, 1 for right
-    let columnTopY = MARGIN_TOP // Where the 2-column section starts on the current page
+    let currentColumn = 0 // 0 = left, 1 = right
+    let columnTopY = MARGIN_TOP
 
-    // --- Helper: Add Text with Wraps, Pagination, Column Support, Indent & Manual Justify ---
+    const colX = (col: number) => MARGIN_X + col * (COLUMN_WIDTH + COLUMN_GAP)
+
+    const advanceColumnOrPage = (useColumns: boolean, neededHeight: number = 24) => {
+      if (y + neededHeight <= A4_HEIGHT - MARGIN_BOTTOM) return
+      if (useColumns && currentColumn === 0) {
+        currentColumn = 1
+        y = columnTopY
+      } else {
+        doc.addPage()
+        y = MARGIN_TOP
+        columnTopY = MARGIN_TOP
+        currentColumn = 0
+      }
+    }
+
+    const drawSegmentedLine = (
+      txt: string,
+      startX: number,
+      baselineY: number,
+      lineAlign: 'left' | 'center' | 'justify',
+      lineWidth: number,
+      fontStyle: string,
+    ) => {
+      const parts = hasUnicodeFont
+        ? txt.split(/([\u0100-\uffff]+)/g).filter(Boolean)
+        : [txt]
+
+      const measurePart = (p: string): number => {
+        const useUni = hasUnicodeFont && /[\u0100-\uffff]/.test(p)
+        doc.setFont(useUni ? FONT_UNICODE : FONT_SERIF, fontStyle)
+        return doc.getTextWidth(p)
+      }
+
+      if (lineAlign === 'center') {
+        const totalW = parts.reduce((acc, p) => acc + measurePart(p), 0)
+        let currX = startX + (lineWidth - totalW) / 2
+        for (const p of parts) {
+          const w = measurePart(p)
+          doc.text(p, currX, baselineY)
+          currX += w
+        }
+        return
+      }
+
+      if (lineAlign === 'justify' && txt.includes(' ')) {
+        const words = txt.split(/\s+/).filter(Boolean)
+        if (words.length > 1) {
+          const wordsWidth = words.reduce((acc, w) => {
+            const wp = hasUnicodeFont ? w.split(/([\u0100-\uffff]+)/g).filter(Boolean) : [w]
+            return acc + wp.reduce((a, seg) => a + measurePart(seg), 0)
+          }, 0)
+          const extraSpace = lineWidth - wordsWidth
+          // Avoid ugly stretched rivers if a line is too short (< 65% of column width)
+          if (extraSpace > 0 && wordsWidth >= lineWidth * 0.65) {
+            const spaceW = extraSpace / (words.length - 1)
+            let currX = startX
+            words.forEach((word, idx) => {
+              const wp = hasUnicodeFont ? word.split(/([\u0100-\uffff]+)/g).filter(Boolean) : [word]
+              for (const seg of wp) {
+                const w = measurePart(seg)
+                doc.text(seg, currX, baselineY)
+                currX += w
+              }
+              if (idx < words.length - 1) currX += spaceW
+            })
+            return
+          }
+        }
+      }
+
+      // Default: crisp left alignment
+      let currX = startX
+      for (const p of parts) {
+        const w = measurePart(p)
+        doc.text(p, currX, baselineY)
+        currX += w
+      }
+    }
+
     const addText = (
       text: string,
       fontSize: number,
-      fontStyle: string = FONT_NORMAL,
+      fontStyle: string = STYLE_NORMAL,
       align: 'left' | 'center' | 'justify' = 'left',
       marginTop: number = 0,
-      marginBottom: number = 10,
+      marginBottom: number = 6,
       useColumns: boolean = true,
+      color: [number, number, number] = COLOR_INK,
+      firstLineIndent: number = 0,
     ) => {
-      if (!text) return
+      if (!text || !text.trim()) return
 
-      const safeText = sanitizeForPdf(text)
-      doc.setTextColor(0, 0, 0)
-      doc.setFont(FONT_MAIN, fontStyle)
+      const safeText = sanitizeForPdf(text.trim())
+      const targetWidth = useColumns ? COLUMN_WIDTH : CONTENT_WIDTH
+      const lineHeight = fontSize * 1.42
+
+      doc.setFont(FONT_SERIF, fontStyle)
       doc.setFontSize(fontSize)
 
-      const targetWidth = useColumns ? COLUMN_WIDTH : CONTENT_WIDTH
-
-      const isAtTop = y === MARGIN_TOP || y === columnTopY
-
-      if (isAtTop) {
-        y += fontSize
-        // Skip marginTop at the very top of a column/page to ensure cross-column alignment
-      } else {
-        y += marginTop
-      }
-
-      const FIRST_LINE_INDENT = 24
-      const shouldIndent = fontStyle === FONT_NORMAL && fontSize <= 12 && align === 'justify'
-      const indent = shouldIndent ? FIRST_LINE_INDENT : 0
-
-      // Split text into lines
+      // Split text respecting first-line indent when requested
       let lines: string[] = []
-      if (indent > 0) {
-        const res = doc.splitTextToSize(safeText, targetWidth - indent)
-        const firstLineCandidates = Array.isArray(res) ? res : [res]
-        const firstLine = firstLineCandidates.length > 0 ? String(firstLineCandidates[0]) : ''
-        const restStart = safeText.indexOf(firstLine) + firstLine.length
-        const restText = safeText.slice(restStart).trimStart()
-        const restLinesRes = restText ? doc.splitTextToSize(restText, targetWidth) : []
-        const restLines = Array.isArray(restLinesRes) ? restLinesRes : [restLinesRes]
-        lines = [firstLine, ...restLines]
+      if (firstLineIndent > 0) {
+        const firstRes = doc.splitTextToSize(safeText, targetWidth - firstLineIndent)
+        const firstArr = Array.isArray(firstRes) ? firstRes : [String(firstRes)]
+        const firstLine = String(firstArr[0] ?? '')
+        const restIdx = safeText.indexOf(firstLine) + firstLine.length
+        const restStr = safeText.slice(restIdx).trimStart()
+        const restRes = restStr ? doc.splitTextToSize(restStr, targetWidth) : []
+        const restArr = Array.isArray(restRes) ? restRes : [String(restRes)]
+        lines = [firstLine, ...restArr.map(String)]
       } else {
         const res = doc.splitTextToSize(safeText, targetWidth)
-        lines = Array.isArray(res) ? res : [res]
+        lines = (Array.isArray(res) ? res : [String(res)]).map(String)
       }
 
-      /**
-       * Inner helper to render text segments with font switching
-       */
-      const drawSegmentedLine = (
-        txt: string,
-        startX: number,
-        startY: number,
-        lineAlign: 'left' | 'center' | 'justify',
-        lineWidth: number,
-      ) => {
-        // Find Unicode symbols (non-Latin-1)
-        const parts = txt.split(/([\u0100-\uffff]+)/g).filter(Boolean)
+      const isAtTop = y <= MARGIN_TOP + 1 || y <= columnTopY + 1
+      if (!isAtTop) y += marginTop
 
-        if (lineAlign === 'center') {
-          const totalW = doc.getTextWidth(txt)
-          const centerOfLine = startX + (lineWidth / 2)
-          let currX = centerOfLine - totalW / 2
-          for (const p of parts) {
-            const isSymbol = /[\u0100-\uffff]/.test(p)
-            doc.setFont(isSymbol ? FONT_UNICODE : FONT_MAIN, fontStyle)
-            doc.text(p, currX, startY)
-            currX += doc.getTextWidth(p)
-          }
-        } else if (lineAlign === 'justify' && txt.includes(' ')) {
-          // Manual justification with segments
-          const words = txt.split(/\s+/)
-          if (words.length > 1) {
-            const totalWordsWidth = words.reduce((acc, w) => {
-              let wWidth = 0
-              const wParts = w.split(/([\u0100-\uffff]+)/g).filter(Boolean)
-              wParts.forEach((wp) => {
-                doc.setFont(/[\u0100-\uffff]/.test(wp) ? FONT_UNICODE : FONT_MAIN, fontStyle)
-                wWidth += doc.getTextWidth(wp)
-              })
-              return acc + wWidth
-            }, 0)
-            const totalSpace = lineWidth - totalWordsWidth
-            const spaceWidth = Math.max(0, totalSpace / (words.length - 1))
-
-            let wordX = startX
-            words.forEach((word, index) => {
-              const wParts = word.split(/([\u0100-\uffff]+)/g).filter(Boolean)
-              wParts.forEach((wp) => {
-                doc.setFont(/[\u0100-\uffff]/.test(wp) ? FONT_UNICODE : FONT_MAIN, fontStyle)
-                doc.text(wp, wordX, startY)
-                wordX += doc.getTextWidth(wp)
-              })
-              if (index < words.length - 1) wordX += spaceWidth
-            })
-          } else {
-            drawSegmentedLine(txt, startX, startY, 'left', lineWidth)
-          }
-        } else {
-          let currX = startX
-          for (const p of parts) {
-            const isSymbol = /[\u0100-\uffff]/.test(p)
-            doc.setFont(isSymbol ? FONT_UNICODE : FONT_MAIN, fontStyle)
-            doc.text(p, currX, startY)
-            currX += doc.getTextWidth(p)
-          }
-        }
+      // Keep short headings together with at least 2 following lines
+      if (fontStyle === STYLE_BOLD && lines.length <= 2) {
+        advanceColumnOrPage(useColumns, lineHeight * (lines.length + 2))
       }
 
       for (let i = 0; i < lines.length; i++) {
-        if (y + fontSize > A4_HEIGHT - MARGIN_BOTTOM) {
-          if (useColumns && currentColumn === 0) {
-            currentColumn = 1
-            y = columnTopY + fontSize
-          } else {
-            doc.addPage()
-            y = MARGIN_TOP + fontSize
-            columnTopY = MARGIN_TOP
-            currentColumn = 0
-          }
-          doc.setFontSize(fontSize)
-          doc.setTextColor(0, 0, 0)
-        }
+        advanceColumnOrPage(useColumns, lineHeight)
 
-        const line = (lines[i] || '').trim()
-        const currentX = useColumns
-          ? MARGIN_LEFT + currentColumn * (COLUMN_WIDTH + COLUMN_GAP)
-          : MARGIN_LEFT
+        doc.setFont(FONT_SERIF, fontStyle)
+        doc.setFontSize(fontSize)
+        doc.setTextColor(...color)
 
-        const xForLine = i === 0 && indent > 0 ? currentX + indent : currentX
-        const widthForLine = i === 0 && indent > 0 ? targetWidth - indent : targetWidth
+        const baseX = useColumns ? colX(currentColumn) : MARGIN_X
+        const lineIndent = i === 0 ? firstLineIndent : 0
+        const x = baseX + lineIndent
+        const w = targetWidth - lineIndent
 
-        drawSegmentedLine(line, xForLine, y, align, widthForLine)
+        // Typographic rule: NEVER justify the final line of a paragraph
+        const isLastLine = i === lines.length - 1
+        const effectiveAlign = align === 'justify' && isLastLine ? 'left' : align
 
-        y += fontSize * 1.5
+        drawSegmentedLine((lines[i] ?? '').trim(), x, y + fontSize, effectiveAlign, w, fontStyle)
+        y += lineHeight
       }
 
       y += marginBottom
     }
 
-    // 1. --- Full Width Header Section ---
+    const addSectionHeading = (title: string) => {
+      advanceColumnOrPage(true, 44)
+      const isAtTop = y <= MARGIN_TOP + 1 || y <= columnTopY + 1
+      if (!isAtTop) y += 10
 
-    // Dynamic Font Size to prevent jsPDF from auto-wrapping our pyramid lines
-    const titleLen = paper.title.length
-    const titleFontSize = titleLen > 85 ? 14 : titleLen > 55 ? 16 : 18
+      doc.setFont(FONT_SERIF, STYLE_BOLD)
+      doc.setFontSize(11)
+      doc.setTextColor(...COLOR_EMERALD_DK)
 
-    // Title (Formatted as Inverted Pyramid)
-    const pyramidTitle = getPyramidTitleLines(paper.title).join('\n')
-    addText(pyramidTitle, titleFontSize, FONT_BOLD, 'center', 0, 15, false)
+      const x = colX(currentColumn)
+      doc.text(title, x, y + 11)
+      y += 16
 
-    // Authors (Reduced from 11pt to 10pt to prevent long author lists from wrapping)
-    const authors = paper.author
+      doc.setDrawColor(...COLOR_EMERALD)
+      doc.setLineWidth(1.0)
+      doc.line(x, y, x + COLUMN_WIDTH, y)
+      y += 10
+    }
+
+    const addSubheading = (title: string) => {
+      advanceColumnOrPage(true, 34)
+      addText(title, 10.5, STYLE_BOLD, 'left', 6, 4, true, COLOR_INK, 0)
+    }
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // PAGE 1 — ACADEMIC JOURNAL MASTHEAD, TITLE, AUTHORS & ABSTRACT
+    // ══════════════════════════════════════════════════════════════════════════
+
+    // Top Emerald Accent Bar
+    doc.setFillColor(...COLOR_EMERALD_DK)
+    doc.rect(0, 0, A4_WIDTH, 6, 'F')
+
+    // Institutional Masthead
+    doc.setFont(FONT_SERIF, STYLE_ITALIC)
+    doc.setFontSize(8.5)
+    doc.setTextColor(...COLOR_MUTED)
+    doc.text(
+      `LUMIA Academic Research Archive  |  ${paper.project_type || 'Research Manuscript'}`,
+      MARGIN_X,
+      36,
+    )
+    doc.text(`${paper.year || ''}`, A4_WIDTH - MARGIN_X, 36, { align: 'right' })
+
+    doc.setDrawColor(...COLOR_RULE)
+    doc.setLineWidth(0.6)
+    doc.line(MARGIN_X, 42, A4_WIDTH - MARGIN_X, 42)
+
+    y = 58
+
+    // Inverted-Pyramid Title
+    const titleSize = paper.title.length > 95 ? 14 : paper.title.length > 60 ? 15.5 : 17
+    const pyramidLines = getPyramidTitleLines(paper.title)
+    for (const line of pyramidLines) {
+      addText(line, titleSize, STYLE_BOLD, 'center', 0, 2, false, COLOR_INK)
+    }
+    y += 6
+
+    // Authors
+    const authorsFormatted = (paper.author || 'Unknown Author')
       .split('|')
       .map((a) => a.trim())
-      .join(' · ')
-    addText(authors, 10, FONT_NORMAL, 'center', 0, 5, false)
+      .filter(Boolean)
+      .join('  •  ')
+    addText(authorsFormatted, 10, STYLE_NORMAL, 'center', 0, 3, false, COLOR_INK)
 
-    // Dept / Year
-    addText(`${paper.department} · ${paper.year}`, 10, FONT_ITALIC, 'center', 0, 15, false)
-
-    // Abstract (cleaned)
-    addText('Abstract', 12, FONT_BOLD, 'left', 10, 5, false)
-    addText(paper.abstract ?? '', 12, FONT_NORMAL, 'justify', 0, 10, false)
-
-    if (paper.keywords) {
-      addText(`Keywords: ${paper.keywords}`, 10, FONT_BOLD, 'left', 0, 15, false)
+    // Affiliation / Degree / Year
+    const metaParts = [
+      paper.department && paper.department !== 'N/A' ? paper.department : null,
+      paper.degree_program && paper.degree_program !== 'N/A' ? paper.degree_program : null,
+      paper.year && paper.year !== 'N/A' ? paper.year : null,
+    ].filter(Boolean)
+    if (metaParts.length) {
+      addText(metaParts.join('  |  '), 9.5, STYLE_ITALIC, 'center', 0, 14, false, COLOR_MUTED)
     }
 
-    // Divider
-    doc.setDrawColor(200, 200, 200)
-    doc.line(MARGIN_LEFT, y, A4_WIDTH - MARGIN_RIGHT, y)
+    // Abstract Box (soft emerald fill + left emerald rule)
+    if (paper.abstract && paper.abstract.trim()) {
+      const boxPadX = 14
+      const boxPadY = 12
+      const boxInnerW = CONTENT_WIDTH - boxPadX * 2
+      const safeAbs = sanitizeForPdf(paper.abstract.trim())
 
-    // --- Page Break: Introduction always starts on Page 2 ---
-    doc.addPage()
-    y = MARGIN_TOP
-    currentColumn = 0
+      doc.setFont(FONT_SERIF, STYLE_NORMAL)
+      doc.setFontSize(9.5)
+      const absLinesRes = doc.splitTextToSize(safeAbs, boxInnerW)
+      const absLines = (Array.isArray(absLinesRes) ? absLinesRes : [String(absLinesRes)]).map(String)
+
+      const kwText = paper.keywords ? sanitizeForPdf(`Keywords: ${paper.keywords}`) : ''
+      const kwLinesRes = kwText ? doc.splitTextToSize(kwText, boxInnerW) : []
+      const kwLines = (Array.isArray(kwLinesRes) ? kwLinesRes : [String(kwLinesRes)]).map(String)
+
+      const absLineH = 9.5 * 1.42
+      const kwLineH = 8.5 * 1.4
+      const boxHeight =
+        boxPadY * 2 +
+        14 + // "Abstract" label
+        absLines.length * absLineH +
+        (kwLines.length ? 8 + kwLines.length * kwLineH : 0)
+
+      // Box background & left emerald rule
+      doc.setFillColor(...COLOR_SOFT_BG)
+      doc.setDrawColor(...COLOR_RULE)
+      doc.setLineWidth(0.5)
+      doc.roundedRect(MARGIN_X, y, CONTENT_WIDTH, boxHeight, 4, 4, 'FD')
+
+      doc.setFillColor(...COLOR_EMERALD)
+      doc.rect(MARGIN_X, y, 3.5, boxHeight, 'F')
+
+      let boxY = y + boxPadY
+      doc.setFont(FONT_SERIF, STYLE_BOLD)
+      doc.setFontSize(10.5)
+      doc.setTextColor(...COLOR_EMERALD_DK)
+      doc.text('Abstract', MARGIN_X + boxPadX, boxY + 9)
+      boxY += 16
+
+      doc.setFont(FONT_SERIF, STYLE_NORMAL)
+      doc.setFontSize(9.5)
+      doc.setTextColor(...COLOR_INK)
+      for (let i = 0; i < absLines.length; i++) {
+        const align = i === absLines.length - 1 ? 'left' : 'justify'
+        drawSegmentedLine((absLines[i] ?? '').trim(), MARGIN_X + boxPadX, boxY + 8, align, boxInnerW, STYLE_NORMAL)
+        boxY += absLineH
+      }
+
+      if (kwLines.length) {
+        boxY += 6
+        doc.setFont(FONT_SERIF, STYLE_ITALIC)
+        doc.setFontSize(8.5)
+        doc.setTextColor(...COLOR_MUTED)
+        for (const kl of kwLines) {
+          drawSegmentedLine(kl.trim(), MARGIN_X + boxPadX, boxY + 7, 'left', boxInnerW, STYLE_ITALIC)
+          boxY += kwLineH
+        }
+      }
+
+      y += boxHeight + 18
+    }
+
+    // Divider before 2-column body starts right below Abstract (true journal style!)
+    doc.setDrawColor(...COLOR_RULE)
+    doc.setLineWidth(0.6)
+    doc.line(MARGIN_X, y, A4_WIDTH - MARGIN_X, y)
+    y += 14
+
+    // If too little space remains on Page 1 (< 160pt), start IMRAD cleanly on Page 2
+    if (y > A4_HEIGHT - MARGIN_BOTTOM - 160) {
+      doc.addPage()
+      y = MARGIN_TOP
+    }
     columnTopY = y
+    currentColumn = 0
 
-    // 2. --- 2-Column IMRAD Content ---
-    // Mirrors IMRAD_SECTION_CONFIGS + rendering logic in detail_win.vue exactly:
-    //   Introduction → parseSummaryBlocks(introduction_summary) or stripMarkers(introduction)
-    //   Methods/RAD  → imrad_structured typed blocks or stripMarkers(raw)
-    // This is the same cleaned data the web view uses — no boilerplate can leak in.
+    // ══════════════════════════════════════════════════════════════════════════
+    // 2-COLUMN IMRAD BODY (Uses backend imrad_structured across ALL 4 sections!)
+    // ══════════════════════════════════════════════════════════════════════════
 
-    // Robust combined R&D detection — mirrors isRadCombined in detail_win.vue
     const rawR = paper.results ?? ''
     const rawD = paper.discussion ?? ''
+    const imrad = paper.imrad_structured
+
     let isRadCombined = !!(rawR && rawD && rawR.trim() === rawD.trim())
-    if (!isRadCombined) {
-      const imradCheck = paper.imrad_structured
-      if (imradCheck) {
-        const rBlocks: ImradBlock[] = imradCheck.results ?? []
-        const dBlocks: ImradBlock[] = imradCheck.discussion ?? []
-        if (rBlocks.length > 0 && dBlocks.length > 0) {
-          const rKey = rBlocks.map(b => b.text).join('|')
-          const dKey = dBlocks.map(b => b.text).join('|')
-          if (rKey === dKey || rKey.endsWith(dKey) || dKey.endsWith(rKey)) isRadCombined = true
-        }
-        if (!isRadCombined && rBlocks.length > 0 && dBlocks.length === 0 && rawD === '') isRadCombined = true
+    if (!isRadCombined && imrad) {
+      const rBlocks = imrad.results ?? []
+      const dBlocks = imrad.discussion ?? []
+      if (rBlocks.length > 0 && dBlocks.length > 0) {
+        const rKey = rBlocks.map((b) => b.text).join('|')
+        const dKey = dBlocks.map((b) => b.text).join('|')
+        if (rKey === dKey || rKey.endsWith(dKey) || dKey.endsWith(rKey)) isRadCombined = true
       }
-      if (!isRadCombined && rawR && !rawD) isRadCombined = true
+      if (!isRadCombined && rBlocks.length > 0 && dBlocks.length === 0 && !rawD) isRadCombined = true
     }
 
-    const sections = [
-      { label: 'INTRODUCTION', key: 'introduction' },
-      { label: 'METHODOLOGY', key: 'methods' },
-      { label: 'RESULTS AND DISCUSSION', key: 'rad' },
+    const sectionSpecs: Array<{
+      roman: string
+      label: string
+      key: 'introduction' | 'methods' | 'results' | 'discussion'
+      blocks: ImradBlock[]
+      fallbackRaw?: string | null
+    }> = [
+      {
+        roman: 'I',
+        label: 'INTRODUCTION',
+        key: 'introduction',
+        blocks: normalizeBlocks(imrad?.introduction ?? []),
+        fallbackRaw: paper.introduction,
+      },
+      {
+        roman: 'II',
+        label: 'METHODOLOGY',
+        key: 'methods',
+        blocks: normalizeBlocks(imrad?.methods ?? []),
+        fallbackRaw: paper.methods,
+      },
+      {
+        roman: 'III',
+        label: isRadCombined ? 'RESULTS AND DISCUSSION' : 'RESULTS',
+        key: 'results',
+        blocks: normalizeBlocks(imrad?.results ?? []),
+        fallbackRaw: paper.results,
+      },
     ]
 
-    for (const sec of sections) {
-      // Resolve 'rad' virtual key → 'results' for raw-text fallback
-      const resolvedKey = sec.key === 'rad' ? 'results' : sec.key
+    if (!isRadCombined && ((imrad?.discussion?.length ?? 0) > 0 || (paper.discussion && paper.discussion.trim()))) {
+      sectionSpecs.push({
+        roman: 'IV',
+        label: 'DISCUSSION AND CONCLUSION',
+        key: 'discussion',
+        blocks: normalizeBlocks(imrad?.discussion ?? []),
+        fallbackRaw: paper.discussion,
+      })
+    }
 
-      // Get structured blocks — mirrors getStructuredBlocks() in detail_win.vue
-      let blocks: ImradBlock[] = []
-      const imrad = paper.imrad_structured
-      if (imrad) {
-        if (sec.key === 'rad') {
-          const r: ImradBlock[] = imrad.results ?? []
-          const d: ImradBlock[] = imrad.discussion ?? []
-          if (isRadCombined) {
-            blocks = normalizeBlocks(r)
-          } else {
-            blocks = normalizeBlocks([...r, ...d])
-          }
-        } else if (sec.key === 'methods') {
-          blocks = normalizeBlocks(imrad.methods ?? [])
-        } else if (sec.key === 'introduction') {
-          blocks = normalizeBlocks(imrad.introduction ?? [])
-        } else {
-          blocks = normalizeBlocks((imrad as Record<string, ImradBlock[]>)[resolvedKey] ?? [])
-        }
-      }
+    for (const sec of sectionSpecs) {
+      const hasBlocks = sec.blocks.length > 0
+      const hasRaw = !!(sec.fallbackRaw && sec.fallbackRaw.trim())
+      if (!hasBlocks && !hasRaw) continue
 
-      // Check if there's any content at all before rendering the heading
-      const hasSummary =
-        sec.key === 'introduction' && !!(paper.introduction_summary as string | undefined)
-      const hasStructured = blocks.length > 0
-      const hasRaw = !!(paper[resolvedKey as keyof Paper] as string | undefined)
+      addSectionHeading(`${sec.roman}.  ${sec.label}`)
 
-      if (!hasSummary && !hasStructured && !hasRaw) continue
+      let subIdx = 0
 
-      addText(sec.label, 12, FONT_BOLD, 'left', 12, 8, true)
-
-      // Reset alphabetic subheading counter for this section (A, B, ...)
-      let subheadingIndex = 0
-
-      // ── Introduction: use AI summary (already boilerplate-free) ─────────
-      if (sec.key === 'introduction') {
-        const summary = paper.introduction_summary as string | undefined
-        if (summary) {
-          for (const block of parseSummaryBlocks(summary)) {
-            if (block.heading) {
-              subheadingIndex += 1
-              const prefix = String.fromCharCode(64 + subheadingIndex) + '. '
-              addText(prefix + block.heading, 12, FONT_BOLD, 'left', 6, 3, true)
-            }
-            addText(block.body, 12, FONT_NORMAL, 'justify', 0, 6, true)
-          }
-        } else if (paper.introduction) {
-          // Fallback: strip markers from raw text (summary not yet generated)
-          addText(stripMarkers(paper.introduction), 12, FONT_NORMAL, 'justify', 0, 7, true)
-        }
-        continue
-      }
-
-      // ── Methods / RAD: use imrad_structured typed blocks ─────────────────
-      if (hasStructured) {
-        for (const block of blocks) {
+      if (hasBlocks) {
+        for (const block of sec.blocks) {
           if (block.type === 'subheading') {
-            subheadingIndex += 1
-            const prefix = String.fromCharCode(64 + subheadingIndex) + '. '
-            addText(prefix + block.text, 12, FONT_BOLD, 'left', 6, 3, true)
+            subIdx += 1
+            const letter = subIdx <= 26 ? `${String.fromCharCode(64 + subIdx)}. ` : ''
+            addSubheading(`${letter}${block.text}`)
           } else if (block.type === 'text') {
-            addText(block.text, 12, FONT_NORMAL, 'justify', 0, 6, true)
+            addText(block.text, 9.8, STYLE_NORMAL, 'justify', 0, 5, true, COLOR_INK, 14)
+          } else if (block.type === 'table-label') {
+            addText(block.text, 8.5, STYLE_ITALIC, 'center', 4, 4, true, COLOR_MUTED, 0)
           } else if (block.type === 'table-image') {
             try {
-              const imgData = await this.getImageData(block.text)
-              const imgProps = doc.getImageProperties(imgData)
+              const imgData = block.text.startsWith('data:image/')
+                ? block.text
+                : await this.getImageData(block.text)
+              const fmt = detectImageFormat(imgData)
+              const props = doc.getImageProperties(imgData)
 
-              const finalWidth = COLUMN_WIDTH
-              const finalHeight = (imgProps.height * finalWidth) / imgProps.width
-
-              if (y + finalHeight > A4_HEIGHT - MARGIN_BOTTOM) {
-                if (currentColumn === 0) {
-                  currentColumn = 1
-                  y = columnTopY
-                } else {
-                  doc.addPage()
-                  y = MARGIN_TOP
-                  columnTopY = MARGIN_TOP
-                  currentColumn = 0
-                }
+              const maxImgH = (A4_HEIGHT - MARGIN_TOP - MARGIN_BOTTOM) * 0.45
+              let drawW = COLUMN_WIDTH
+              let drawH = (props.height * drawW) / Math.max(props.width, 1)
+              if (drawH > maxImgH) {
+                drawH = maxImgH
+                drawW = (props.width * drawH) / Math.max(props.height, 1)
               }
 
-              const currentX = MARGIN_LEFT + currentColumn * (COLUMN_WIDTH + COLUMN_GAP)
-              doc.addImage(imgData, 'PNG', currentX, y, finalWidth, finalHeight)
-              y += finalHeight + 8
-            } catch (e) {
-              console.warn('Failed to add image:', e)
+              advanceColumnOrPage(true, drawH + 14)
+              const drawX = colX(currentColumn) + (COLUMN_WIDTH - drawW) / 2
+
+              doc.setDrawColor(...COLOR_RULE)
+              doc.setLineWidth(0.4)
+              doc.rect(drawX - 1, y - 1, drawW + 2, drawH + 2)
+              doc.addImage(imgData, fmt, drawX, y, drawW, drawH)
+              y += drawH + 10
+            } catch (err) {
+              console.warn('PDF export skipped image:', err)
             }
-          } else if (block.type === 'table-label') {
-            addText(block.text, 9, FONT_ITALIC, 'center', 0, 8, true)
           }
         }
       } else if (hasRaw) {
-        // Fallback: raw text with markers stripped
-        const rawText = paper[resolvedKey as keyof Paper] as string
-        addText(stripMarkers(rawText), 12, FONT_NORMAL, 'justify', 0, 7, true)
-        // For non-combined RAD, append discussion if separate
-        if (sec.key === 'rad' && paper.discussion && !isRadCombined) {
-          addText(stripMarkers(paper.discussion), 12, FONT_NORMAL, 'justify', 0, 7, true)
+        const cleaned = stripMarkers(sec.fallbackRaw as string)
+        for (const para of cleaned.split(/\n\n+/).filter(Boolean)) {
+          addText(para, 9.8, STYLE_NORMAL, 'justify', 0, 5, true, COLOR_INK, 14)
         }
       }
     }
 
-    // 3. --- References Section (APA 6th Edition) ---
-    if (paper.references) {
+    // ══════════════════════════════════════════════════════════════════════════
+    // REFERENCES — Full-Width APA Hanging Indent
+    // ══════════════════════════════════════════════════════════════════════════
+    if (paper.references && paper.references.trim()) {
       doc.addPage()
       y = MARGIN_TOP
-      addText('References', 12, FONT_BOLD, 'center', 0, 15, false)
+      currentColumn = 0
+      columnTopY = MARGIN_TOP
 
-      const refs = paper.references.split(/\n\n+/).filter(Boolean)
+      doc.setFont(FONT_SERIF, STYLE_BOLD)
+      doc.setFontSize(12)
+      doc.setTextColor(...COLOR_EMERALD_DK)
+      doc.text('REFERENCES', MARGIN_X, y + 12)
+      y += 18
+      doc.setDrawColor(...COLOR_EMERALD)
+      doc.setLineWidth(1.0)
+      doc.line(MARGIN_X, y, A4_WIDTH - MARGIN_X, y)
+      y += 14
+
+      const HANGING_INDENT = 28
+      const refs = paper.references.split(/\n\n+/).map((r) => sanitizeForPdf(r.trim())).filter(Boolean)
+
       for (const ref of refs) {
-        // APA 6th: Hanging Indent (First line flat, subsequent lines indented 0.5" = 36pt)
-        const HANGING_INDENT = 36
-        const targetWidth = CONTENT_WIDTH
+        doc.setFont(FONT_SERIF, STYLE_NORMAL)
+        doc.setFontSize(9.5)
+        doc.setTextColor(...COLOR_INK)
 
-        doc.setFont(FONT_MAIN, FONT_NORMAL)
-        doc.setFontSize(11)
+        // Wrap first line at full width, continuation lines at (CONTENT_WIDTH - HANGING_INDENT)
+        const firstRes = doc.splitTextToSize(ref, CONTENT_WIDTH)
+        const firstArr = Array.isArray(firstRes) ? firstRes : [String(firstRes)]
+        const firstLine = String(firstArr[0] ?? '')
+        const restIdx = ref.indexOf(firstLine) + firstLine.length
+        const restStr = ref.slice(restIdx).trimStart()
+        const restRes = restStr ? doc.splitTextToSize(restStr, CONTENT_WIDTH - HANGING_INDENT) : []
+        const restArr = Array.isArray(restRes) ? restRes : [String(restRes)]
+        const refLines = [firstLine, ...restArr.map(String)].filter(Boolean)
 
-        const lines = doc.splitTextToSize(ref, targetWidth)
-        const linesArr = Array.isArray(lines) ? lines : [lines]
-
-        for (let i = 0; i < linesArr.length; i++) {
-          if (y + 12 > A4_HEIGHT - MARGIN_BOTTOM) {
+        const refLineH = 9.5 * 1.45
+        for (let i = 0; i < refLines.length; i++) {
+          if (y + refLineH > A4_HEIGHT - MARGIN_BOTTOM) {
             doc.addPage()
             y = MARGIN_TOP
-            doc.setFont(FONT_MAIN, FONT_NORMAL)
-            doc.setFontSize(11)
+            doc.setFont(FONT_SERIF, STYLE_NORMAL)
+            doc.setFontSize(9.5)
+            doc.setTextColor(...COLOR_INK)
           }
-
-          const line = linesArr[i].trim()
-          const x = i === 0 ? MARGIN_LEFT : MARGIN_LEFT + HANGING_INDENT
-          doc.text(line, x, y)
-          y += 11 * 1.5 // APA line spacing
+          const x = i === 0 ? MARGIN_X : MARGIN_X + HANGING_INDENT
+          const w = i === 0 ? CONTENT_WIDTH : CONTENT_WIDTH - HANGING_INDENT
+          drawSegmentedLine((refLines[i] ?? '').trim(), x, y + 9.5, 'left', w, STYLE_NORMAL)
+          y += refLineH
         }
-        y += 10 // Space between entries
+        y += 6
       }
     }
 
-    // --- Final Footer Pass: Execute only once at the end ---
+    // ══════════════════════════════════════════════════════════════════════════
+    // FINAL PASS — Running Headers (Pages 2+) & Footers (All Pages)
+    // ══════════════════════════════════════════════════════════════════════════
     const pageCount = doc.getNumberOfPages()
-    for (let i = 1; i <= pageCount; i++) {
-      doc.setPage(i)
-      doc.setFont(FONT_MAIN, FONT_ITALIC)
-      doc.setFontSize(8)
-      doc.setTextColor(150, 150, 150) // Professional gray for footer
+    const shortTitle =
+      paper.title.length > 72 ? sanitizeForPdf(paper.title.substring(0, 72)) + '...' : sanitizeForPdf(paper.title)
 
-      const footerY = A4_HEIGHT - MARGIN_BOTTOM / 2
-      doc.text(`Page ${i} of ${pageCount}`, A4_WIDTH - MARGIN_RIGHT, footerY, { align: 'right' })
+    for (let p = 1; p <= pageCount; p++) {
+      doc.setPage(p)
+
+      // Running header on pages 2+
+      if (p > 1) {
+        doc.setFont(FONT_SERIF, STYLE_ITALIC)
+        doc.setFontSize(8)
+        doc.setTextColor(...COLOR_MUTED)
+        doc.text(shortTitle, MARGIN_X, 34)
+        doc.text('LUMIA IMRAD Archive', A4_WIDTH - MARGIN_X, 34, { align: 'right' })
+        doc.setDrawColor(...COLOR_RULE)
+        doc.setLineWidth(0.5)
+        doc.line(MARGIN_X, 40, A4_WIDTH - MARGIN_X, 40)
+      }
+
+      // Footer hairline & page numbers
+      const footerRuleY = A4_HEIGHT - 40
+      const footerTextY = A4_HEIGHT - 28
+      doc.setDrawColor(...COLOR_RULE)
+      doc.setLineWidth(0.5)
+      doc.line(MARGIN_X, footerRuleY, A4_WIDTH - MARGIN_X, footerRuleY)
+
+      doc.setFont(FONT_SERIF, STYLE_ITALIC)
+      doc.setFontSize(8)
+      doc.setTextColor(...COLOR_MUTED)
       doc.text(
-        `Exported from LUMIA Retrieval Repository - DCS - CVSUIMUS · ${paper.year}`,
-        MARGIN_LEFT,
-        footerY,
+        `Exported from LUMIA Academic Research Archive  |  ${paper.year || ''}`,
+        MARGIN_X,
+        footerTextY,
       )
+      doc.text(`Page ${p} of ${pageCount}`, A4_WIDTH - MARGIN_X, footerTextY, { align: 'right' })
     }
 
-    // Save
-    const filename = `${paper.title
-      .substring(0, 30)
-      .replace(/[^a-z0-9]/gi, '_')
-      .toLowerCase()}_IMRAD.pdf`
-    doc.save(filename)
+    // Trigger download
+    const slug = (paper.title || 'manuscript')
+      .substring(0, 36)
+      .replace(/[^a-z0-9]+/gi, '_')
+      .replace(/^_+|_+$/g, '')
+      .toLowerCase()
+    doc.save(`${slug}_IMRAD.pdf`)
   },
 
-  /**
-   * Helper to fetch image and convert to Base64
-   */
   async getImageData(url: string): Promise<string> {
     return new Promise((resolve, reject) => {
       const img = new Image()
@@ -659,7 +727,7 @@ export const pdfExportService = {
         const ctx = canvas.getContext('2d')
         if (ctx) {
           ctx.drawImage(img, 0, 0)
-          resolve(canvas.toDataURL('image/png'))
+          resolve(canvas.toDataURL('image/jpeg', 0.9))
         } else {
           reject(new Error('Failed to get 2D context'))
         }

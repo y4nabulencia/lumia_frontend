@@ -8,13 +8,12 @@ import {
   Award, User, Calendar
 } from 'lucide-vue-next'
 
-// ── Confidence badge helper ────────────────────────────────────────────────────────
-// Section weights in vector_db.py can push cosine scores above 1.0
-// (title x1.5), so we use 0.6 / 0.35 as thresholds after weighting.
+// ── Search similarity badge helper ─────────────────────────────────────────────────
+// Distinguishes live query-to-paper search relevance from paper-to-paper recommendations.
 const getConfidence = (score: number): { label: string; cls: string } => {
-  if (score >= 0.60) return { label: 'Recommended Study', cls: 'badge-strong' }
-  if (score >= 0.35) return { label: 'Similar Study', cls: 'badge-good' }
-  return { label: 'Related', cls: 'badge-related' }
+  if (score >= 0.65) return { label: 'High Search Similarity', cls: 'badge-strong' }
+  if (score >= 0.35) return { label: 'Search Similarity', cls: 'badge-good' }
+  return { label: 'Partial Search Match', cls: 'badge-related' }
 }
 
 const formatDate = (iso: string | undefined) => {
@@ -411,9 +410,12 @@ const openMobileSearch = () => {
                   <span class="type-tag">{{ res.payload.project_type }}</span>
                   <span v-if="res.payload.degree_program && res.payload.degree_program !== 'N/A'" class="degree-tag">{{
                     res.payload.degree_program }}</span>
-                  <!-- Confidence badge (search mode only) -->
+                  <!-- Search similarity badge (search mode only) -->
                   <template v-if="!browseMode">
-                    <span :class="['confidence-badge', getConfidence(res.score).cls]">
+                    <span
+                      :class="['confidence-badge', getConfidence(res.score).cls]"
+                      title="Search query similarity across indexed title, abstract, and IMRAD sections"
+                    >
                       {{ getConfidence(res.score).label }}
                       <span class="badge-pct">&nbsp;·&nbsp;{{ (res.score * 100).toFixed(0) }}%</span>
                     </span>
@@ -435,12 +437,20 @@ const openMobileSearch = () => {
                 <p class="item-abstract">{{ res.payload.abstract.substring(0, 220) }}…</p>
 
                 <div class="item-footer">
-                  <span v-if="(sortBy === 'newest' || sortBy === 'oldest') && res.payload.created_at"
+                  <span v-if="(sortBy === 'newest' || sortBy === 'oldest') && (res.payload.created_at || res.payload.uploaded_by)"
                     class="upload-date-badge">
                     <Calendar :size="11" />
-                    Uploaded on {{ formatDate(res.payload.created_at) }}
-                    <template v-if="res.payload.uploaded_by"> · {{ res.payload.uploader_role === 'Admin' ? 'Admin' :
-                      'Verified' }}: {{ res.payload.uploaded_by }}</template>
+                    <template v-if="res.payload.created_at">
+                      Uploaded on {{ formatDate(res.payload.created_at) }}
+                    </template>
+                    <template v-if="res.payload.uploaded_by">
+                      <span v-if="res.payload.created_at" class="meta-sep">|</span>
+                      <span>Uploaded by: <strong>{{ res.payload.uploaded_by }}</strong></span>
+                      <template v-if="res.payload.uploader_role !== 'Admin' && res.payload.approved_by">
+                        <span class="meta-sep">|</span>
+                        <span>Approved by: <strong>{{ res.payload.approved_by }}</strong></span>
+                      </template>
+                    </template>
                   </span>
                   <span v-if="sortBy === 'cited' && res.payload.citation_count > 0" class="most-cited-badge"
                     :data-rank="idx + 1">
@@ -501,34 +511,23 @@ const openMobileSearch = () => {
   --rule: var(--border-color);
   --surface: var(--bg-primary);
   --paper: var(--bg-secondary);
-  --green: var(--accent-primary);
-  --green-dk: #007d3d;
-  --green-dim: rgba(0, 166, 81, 0.08);
+  --green: var(--brand-primary);
+  --green-dk: var(--brand-strong);
+  --green-dim: var(--brand-soft);
 
   min-height: 100vh;
   background: var(--surface);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-sans);
   color: var(--ink);
   position: relative;
-  overflow: hidden;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  overflow-x: clip;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* Translucent floating glowing green shapes behind content */
-.hero-bg-shapes {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-}
-
+/* Remove decorative glowing blobs */
+.hero-bg-shapes,
 .floating-shape {
-  position: absolute;
-  background: linear-gradient(135deg, var(--green) 0%, transparent 80%);
-  border-radius: 50%;
-  filter: blur(120px);
-  opacity: 0.04;
-  pointer-events: none;
+  display: none;
 }
 
 .dark .floating-shape {

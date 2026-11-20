@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 import comp_nav from './components/comp_nav.vue'
+import comp_footer from './components/comp_footer.vue'
 import FloatingUpload from './components/FloatingUpload.vue'
 import ToastNotification from './components/ToastNotification.vue'
 
@@ -16,6 +17,7 @@ const isHomePage = computed(() => route.name === 'home')
     <main class="main-content" :class="{ 'no-nav': isAuthPage, 'home-mode': isHomePage }">
       <RouterView />
     </main>
+    <comp_footer v-if="!isAuthPage" />
     <FloatingUpload />
     <ToastNotification />
   </div>
