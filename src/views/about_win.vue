@@ -1,208 +1,191 @@
 <template>
   <div class="about-page">
-    <!-- ══ HERO: Campus Background (mirrors home page style) ══════════════ -->
+    <!-- ══ HERO: Campus Backdrop ═══════════════════════════════════════════ -->
     <section class="hero-section">
-      <!-- Background campus image -->
-      <img src="/imus_campus_scaled.jpg" class="hero-bg" alt="Campus Background" />
+      <img src="/imus_campus_scaled.jpg" class="hero-bg" alt="Campus view" />
       <div class="hero-overlay"></div>
 
-      <!-- Floating green blobs -->
-      <div class="hero-bg-shapes" aria-hidden="true">
-        <div class="floating-shape shape-1"></div>
-        <div class="floating-shape shape-2"></div>
-        <div class="floating-shape shape-3"></div>
-      </div>
-
-      <!-- Hero Content -->
       <div class="hero-content">
-        <!-- Masthead -->
-        <div class="hero-masthead">
-          <span class="masthead-rule"></span>
-          <span class="masthead-label">Lumia · Research Retrieval System</span>
-          <span class="masthead-rule"></span>
-        </div>
-
-        <h1 class="hero-title">About the System</h1>
+        <span class="hero-tag">Institutional Research Archive</span>
+        <h1 class="hero-title">About LUMIA</h1>
         <p class="hero-subtitle">
-          Lumia is an intelligent institutional repository that combines<br />
-          OCR extraction, IMRAD parsing, and BERT-powered semantic search<br />
-          to make academic research accessible, searchable, and discoverable.
+          A local-first academic repository built to turn undergraduate theses and
+          capstone manuscripts into structured IMRAD records with semantic search.
         </p>
 
-        <!-- Quick stat pills -->
-        <div class="hero-stats">
-          <div class="stat-pill">
-            <BookOpen :size="14" />
-            <span>Research Repository</span>
+        <div class="hero-highlights">
+          <div class="highlight-item">
+            <FileText :size="16" />
+            <span>Structure-first IMRAD parsing</span>
           </div>
-          <div class="stat-pill">
-            <Brain :size="14" />
-            <span>BERT Semantic Search</span>
+          <div class="highlight-item">
+            <Network :size="16" />
+            <span>Multi-vector MiniLM retrieval</span>
           </div>
-          <div class="stat-pill">
-            <ScanLine :size="14" />
-            <span>OCR + IMRAD Engine</span>
+          <div class="highlight-item">
+            <ShieldCheck :size="16" />
+            <span>100% local &amp; offline execution</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ══ SYSTEM DETAILS ═══════════════════════════════════════════════════ -->
+    <!-- ══ MISSION & CAPABILITIES ══════════════════════════════════════════ -->
     <section class="about-section">
       <div class="about-container">
-        <!-- Section Header -->
-        <div class="section-head">
-          <span class="section-eyebrow">What We Built?</span>
-          <h2 class="section-title">A Smart AI-driven academic retrieval archive</h2>
+        <header class="section-head">
+          <h2 class="section-title">Built to unlock institutional research</h2>
           <p class="section-sub">
-            Designed to solve the "dark data" problem in DCS — difficulty of accessing public and
-            published thesis and manual searching of papers in the department.
+            Undergraduate manuscripts often sit in static folders or physical shelves where
+            methodologies and findings are hard to discover. LUMIA parses every uploaded PDF
+            into clean sections, figures, and semantic vectors—without sending private student
+            data to external cloud APIs.
           </p>
-        </div>
+        </header>
 
-        <!-- Feature Cards (3-column) -->
-        <div class="feature-grid">
-          <div class="feature-card">
-            <div class="feat-icon-wrap green">
-              <ScanLine :size="22" />
+        <div class="pillar-grid">
+          <article class="pillar-card">
+            <div class="pillar-icon">
+              <FileSearch :size="20" />
             </div>
-            <h3 class="feat-title">OCR Extraction</h3>
-            <p class="feat-body">
-              Full-text is extracted from scanned thesis PDFs using high-fidelity Optical Character
-              Recognition, making every word in every document searchable.
+            <h3 class="pillar-title">Structure-first IMRAD extraction</h3>
+            <p class="pillar-body">
+              Profiles each PDF's typography, Table of Contents, tables, and vector diagrams
+              in a single pass—preserving Introduction, Methodology, Results, Discussion,
+              and subheadings without cutting or duplicating content.
             </p>
-          </div>
-          <div class="feature-card">
-            <div class="feat-icon-wrap teal">
-              <FileJson :size="22" />
-            </div>
-            <h3 class="feat-title">IMRAD Structuring</h3>
-            <p class="feat-body">
-              Natural Language Inference (NLI) automatically segments documents into Introduction,
-              Methodology, Results, and Discussion sections for structured access.
-            </p>
-          </div>
-          <div class="feature-card">
-            <div class="feat-icon-wrap emerald">
-              <Network :size="22" />
-            </div>
-            <h3 class="feat-title">BERT Semantic Search</h3>
-            <p class="feat-body">
-              Queries are matched against document embeddings via Siamese BERT networks, surfacing
-              conceptually relevant research even without exact keyword matches.
-            </p>
-          </div>
-        </div>
+          </article>
 
-        <!-- Processing Pipeline (horizontal steps) -->
-        <div class="pipeline-section">
-          <div class="section-head" style="text-align: center; margin-bottom: 2.5rem">
-            <span class="section-eyebrow">How It Works?</span>
-            <h2 class="section-title">The Processing Pipeline</h2>
-          </div>
-          <div class="pipeline-steps">
-            <div class="pipeline-step">
-              <div class="p-step-num">I</div>
-              <div class="p-step-body">
-                <h4>Document Submission</h4>
-                <p>
-                  Faculty or students upload thesis PDFs through the upload portal with metadata.
-                </p>
-              </div>
+          <article class="pillar-card">
+            <div class="pillar-icon">
+              <Layers :size="20" />
             </div>
-            <div class="pipeline-arrow"><ChevronRight :size="18" /></div>
-            <div class="pipeline-step">
-              <div class="p-step-num">II</div>
-              <div class="p-step-body">
-                <h4>OCR Processing</h4>
-                <p>Full text is extracted from PDFs including scanned pages via the OCR engine.</p>
-              </div>
+            <h3 class="pillar-title">Section-aware semantic search</h3>
+            <p class="pillar-body">
+              Encodes every paper into six 384-dimensional vectors (Title, Abstract, and each
+              IMRAD section) using a local <code>multi-qa-MiniLM-L6-cos-v1</code> transformer
+              indexed in Qdrant.
+            </p>
+          </article>
+
+          <article class="pillar-card">
+            <div class="pillar-icon">
+              <Cpu :size="20" />
             </div>
-            <div class="pipeline-arrow"><ChevronRight :size="18" /></div>
-            <div class="pipeline-step">
-              <div class="p-step-num">III</div>
-              <div class="p-step-body">
-                <h4>IMRAD Classification</h4>
-                <p>The extracted text is segmented into structured IMRAD components using NLI.</p>
-              </div>
-            </div>
-            <div class="pipeline-arrow"><ChevronRight :size="18" /></div>
-            <div class="pipeline-step">
-              <div class="p-step-num">IV</div>
-              <div class="p-step-body">
-                <h4>Vector Indexing</h4>
-                <p>BERT embeddings are generated and indexed in the Qdrant vector database.</p>
-              </div>
-            </div>
-            <div class="pipeline-arrow"><ChevronRight :size="18" /></div>
-            <div class="pipeline-step">
-              <div class="p-step-num">V</div>
-              <div class="p-step-body">
-                <h4>Semantic Discovery</h4>
-                <p>Users query the system and receive ranked, contextually relevant results.</p>
-              </div>
-            </div>
-          </div>
+            <h3 class="pillar-title">Lightweight &amp; privacy-preserving</h3>
+            <p class="pillar-body">
+              Runs entirely on standard CPU hardware in under 500 MB of RAM with SQLite and
+              local Qdrant storage—zero paid API keys, zero cloud uploads, and instant search
+              even offline.
+            </p>
+          </article>
         </div>
       </div>
     </section>
 
+    <!-- ══ PROCESSING PIPELINE ═════════════════════════════════════════════ -->
+    <section class="pipeline-band">
+      <div class="about-container">
+        <header class="section-head">
+          <h2 class="section-title">How a manuscript enters the archive</h2>
+          <p class="section-sub">
+            From PDF upload to structured journal view and vector recommendations in seconds.
+          </p>
+        </header>
 
+        <ol class="pipeline-list">
+          <li class="pipeline-step">
+            <span class="step-num">1</span>
+            <div class="step-body">
+              <h3>Upload &amp; duplicate guard</h3>
+              <p>Faculty or students upload a thesis PDF; quick metadata checks prevent duplicate entries.</p>
+            </div>
+          </li>
+          <li class="pipeline-step">
+            <span class="step-num">2</span>
+            <div class="step-body">
+              <h3>Layout &amp; TOC profiling</h3>
+              <p>PyMuPDF reads baseline fonts, margins, and the Table of Contents to map exact chapter spans.</p>
+            </div>
+          </li>
+          <li class="pipeline-step">
+            <span class="step-num">3</span>
+            <div class="step-body">
+              <h3>IMRAD &amp; media capture</h3>
+              <p>Subheadings, paragraphs, tables, and vector diagrams are structured into clean journal blocks.</p>
+            </div>
+          </li>
+          <li class="pipeline-step">
+            <span class="step-num">4</span>
+            <div class="step-body">
+              <h3>Multi-vector indexing</h3>
+              <p>Local MiniLM generates dense embeddings per section and stores them in Qdrant alongside SQLite metadata.</p>
+            </div>
+          </li>
+          <li class="pipeline-step">
+            <span class="step-num">5</span>
+            <div class="step-body">
+              <h3>Semantic discovery</h3>
+              <p>Researchers search by concept or methodology, read cleanly formatted IMRAD sections, and export citations.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
 
-    <!-- ══ SYSTEM VERSION & CHANGELOG ═══════════════════════════════════════ -->
+    <!-- ══ SYSTEM VERSION & CHANGELOG ══════════════════════════════════════ -->
     <section class="changelog-section" id="system-info">
       <div class="about-container">
-        <div class="section-head" style="text-align: center">
-          <span class="section-eyebrow">System Information</span>
-          <h2 class="section-title">Version History & Changelog</h2>
+        <header class="section-head">
+          <h2 class="section-title">Version history</h2>
           <p class="section-sub" v-if="systemInfo">
-            Official Turnover Version: <strong>v{{ systemInfo.version }}</strong> &bull; Released on {{ systemInfo.release_date }}
+            Current release: <strong>v{{ systemInfo.version }}</strong> — released {{ systemInfo.release_date }}
+            <span v-if="systemInfo.department"> ({{ systemInfo.department }})</span>
           </p>
-        </div>
+        </header>
 
-        <div v-if="isLoading" class="loading-state">
+        <div v-if="isLoading" class="status-box">
           <div class="spinner"></div>
-          <span>Fetching release details from backend...</span>
+          <span>Loading release details from backend…</span>
         </div>
 
-        <div v-else-if="systemInfo && systemInfo.changelog" class="changelog-timeline">
-          <div class="timeline-item" v-for="entry in systemInfo.changelog" :key="entry.version">
-            <div class="timeline-badge-wrap">
-              <div class="timeline-version-badge">v{{ entry.version }}</div>
-              <div class="timeline-line"></div>
+        <div v-else-if="systemInfo && systemInfo.changelog" class="changelog-list-wrap">
+          <article
+            class="release-card"
+            v-for="entry in systemInfo.changelog"
+            :key="entry.version"
+          >
+            <div class="release-meta">
+              <span class="version-pill">v{{ entry.version }}</span>
+              <span class="release-date">{{ entry.date }}</span>
             </div>
-            
-            <div class="timeline-content-card">
-              <div class="card-header-row">
-                <h3 class="changelog-title">{{ entry.title }}</h3>
-                <span class="changelog-date">{{ entry.date }}</span>
-              </div>
-              <ul class="changelog-list">
-                <li v-for="(change, idx) in entry.changes" :key="idx">
-                  <span class="bullet-dot"></span>
-                  <span class="change-text">{{ change }}</span>
-                </li>
+            <div class="release-content">
+              <h3 class="release-title">{{ entry.title }}</h3>
+              <ul class="release-changes">
+                <li v-for="(change, idx) in entry.changes" :key="idx">{{ change }}</li>
               </ul>
             </div>
-          </div>
+          </article>
         </div>
-        
-        <div v-else class="error-state">
-          <p>Failed to connect to the backend metadata service. Dynamic version checking is unavailable.</p>
+
+        <div v-else class="status-box status-error">
+          <p>Could not reach the backend metadata endpoint. Start the API server to view release history.</p>
         </div>
       </div>
     </section>
 
-    <!-- ══ FOOTER CTA ═══════════════════════════════════════════════════════ -->
+    <!-- ══ CTA ═════════════════════════════════════════════════════════════ -->
     <section class="cta-section">
-      <div class="cta-inner">
-        <h2 class="cta-title">Start Exploring the Archive</h2>
-        <p class="cta-sub">
-          Discover thousands of theses and research papers from the institution's departments.
-        </p>
+      <div class="about-container cta-inner">
+        <div class="cta-copy">
+          <h2 class="cta-title">Explore the repository</h2>
+          <p class="cta-sub">
+            Browse archived theses, inspect structured IMRAD chapters, or search by methodology.
+          </p>
+        </div>
         <RouterLink :to="{ name: 'explore' }" class="cta-btn">
           <Search :size="16" />
-          Browse Research
+          <span>Browse papers</span>
         </RouterLink>
       </div>
     </section>
@@ -212,12 +195,12 @@
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
 import {
-  BookOpen,
-  ScanLine,
-  Brain,
-  FileJson,
+  FileText,
+  FileSearch,
+  Layers,
   Network,
-  ChevronRight,
+  Cpu,
+  ShieldCheck,
   Search,
 } from "lucide-vue-next";
 import { RouterLink } from "vue-router";
@@ -235,56 +218,51 @@ onMounted(async () => {
     isLoading.value = false;
   }
 });
-
 </script>
 
 <style scoped>
-/* ── Design Tokens ───────────────────────────────── */
 .about-page {
-  --ink: var(--text-primary);
-  --ink-2: var(--text-secondary);
-  --ink-3: var(--text-tertiary);
-  --rule: var(--border-color);
-  --surface: var(--bg-primary);
-  --paper: var(--bg-secondary);
-  --green: var(--accent-primary);
-  --green-dk: #007d3d;
-  --green-dim: rgba(0, 166, 81, 0.1);
-
-  font-family: "Inter", sans-serif;
-  background: var(--surface);
-  color: var(--ink);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
   min-height: 100vh;
-  transition:
-    background-color 0.3s ease,
-    color 0.3s ease;
 }
 
-/* ══ HERO SECTION (campus bg, matches home page style) ══════════════ */
+.about-container {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+/* ══ HERO ══════════════════════════════════════════════════════════════ */
 .hero-section {
   position: relative;
   width: 100%;
-  min-height: 70vh;
+  min-height: 58vh;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  padding: 120px 24px 80px;
-  background-color: var(--surface);
-  box-sizing: border-box;
+  padding: 112px 2rem 64px;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .hero-bg {
   position: absolute;
   top: 0;
   left: 50%;
-  width: 115%;
-  height: 115%;
+  width: 112%;
+  height: 112%;
   transform: translateX(-50%);
   object-fit: cover;
-  object-position: top;
+  object-position: center top;
+  opacity: 0.42;
   z-index: 1;
   pointer-events: none;
+}
+
+.dark .hero-bg {
+  opacity: 0.28;
 }
 
 .hero-overlay {
@@ -292,517 +270,326 @@ onMounted(async () => {
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(0, 166, 81, 0.08) 0%,
-    rgba(255, 255, 255, 0.55) 45%,
+    rgba(247, 250, 248, 0.35) 0%,
+    rgba(247, 250, 248, 0.74) 55%,
     var(--bg-primary) 100%
   );
   z-index: 2;
   pointer-events: none;
-  transition: background 0.3s ease;
 }
 
 .dark .hero-overlay {
   background: linear-gradient(
     180deg,
-    rgba(0, 200, 83, 0.15) 0%,
-    rgba(10, 10, 10, 0.55) 50%,
+    rgba(11, 20, 18, 0.44) 0%,
+    rgba(11, 20, 18, 0.78) 58%,
     var(--bg-primary) 100%
   );
 }
 
-.hero-bg-shapes {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-}
-
-.floating-shape {
-  position: absolute;
-  background: linear-gradient(135deg, var(--green) 0%, transparent 80%);
-  border-radius: 50%;
-  filter: blur(90px);
-  opacity: 0.14;
-  pointer-events: none;
-}
-
-.shape-1 {
-  width: 450px;
-  height: 450px;
-  top: -10%;
-  left: -5%;
-  animation: float-s1 9s ease-in-out infinite alternate;
-}
-.shape-2 {
-  width: 380px;
-  height: 380px;
-  bottom: 10%;
-  right: -5%;
-  opacity: 0.1;
-  animation: float-s2 11s ease-in-out infinite alternate;
-}
-.shape-3 {
-  width: 280px;
-  height: 280px;
-  top: 30%;
-  left: 55%;
-  opacity: 0.07;
-  animation: float-s3 8s ease-in-out infinite alternate;
-}
-
-@keyframes float-s1 {
-  0% {
-    transform: translate(0, 0) scale(1);
-  }
-  100% {
-    transform: translate(20px, -20px) scale(1.06);
-  }
-}
-@keyframes float-s2 {
-  0% {
-    transform: translate(0, 0) scale(1);
-  }
-  100% {
-    transform: translate(-15px, 15px) scale(0.94);
-  }
-}
-@keyframes float-s3 {
-  0% {
-    transform: translate(0, 0) scale(1);
-  }
-  100% {
-    transform: translate(15px, 12px) scale(1.08);
-  }
-}
-
-/* Hero Content */
 .hero-content {
   position: relative;
-  z-index: 10;
-  width: 100%;
-  max-width: 820px;
+  z-index: 3;
+  max-width: 720px;
+  text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  text-align: center;
 }
 
-.hero-masthead {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 24px;
-  width: 100%;
-  justify-content: center;
-  opacity: 0;
-  animation: fade-up 1s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.1s;
+.hero-tag {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--brand-strong);
+  background: var(--brand-soft);
+  border: 1px solid var(--brand-soft-border);
+  padding: 0.25rem 0.85rem;
+  border-radius: 999px;
+  margin-bottom: 1rem;
 }
 
-.masthead-rule {
-  flex: 1;
-  max-width: 55px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--green), transparent);
-}
-
-.masthead-label {
-  font-family: "Schibsted Grotesk", sans-serif;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--green);
-  text-shadow: 0 0 8px rgba(0, 166, 81, 0.2);
+.dark .hero-tag {
+  color: var(--brand-primary);
 }
 
 .hero-title {
-  font-family: "Lora", Georgia, serif;
-  font-size: clamp(2.4rem, 5vw, 3.4rem);
+  font-family: var(--font-serif);
+  font-size: clamp(2.25rem, 5vw, 3.4rem);
   font-weight: 700;
-  line-height: 1.2;
-  color: var(--ink);
-  margin: 0 0 1.25rem;
-  opacity: 0;
-  animation: fade-up 1s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.3s;
-}
-
-.dark .hero-title {
-  color: #ffffff;
+  line-height: 1.12;
+  margin: 0 0 1rem;
+  color: var(--text-primary);
 }
 
 .hero-subtitle {
-  font-family: "Source Sans 3", sans-serif;
-  font-size: 1.05rem;
-  line-height: 1.75;
-  color: var(--ink-2);
-  margin: 0 0 2rem;
-  max-width: 640px;
-  opacity: 0;
-  animation: fade-up 1s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.45s;
+  font-size: 1.08rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  max-width: 58ch;
+  margin: 0 0 1.75rem;
 }
 
-.dark .hero-subtitle {
-  color: rgba(255, 255, 255, 0.75);
-}
-
-/* Hero stat pills */
-.hero-stats {
+.hero-highlights {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
   justify-content: center;
-  opacity: 0;
-  animation: fade-up 1s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.6s;
+  gap: 0.75rem;
 }
 
-.stat-pill {
-  display: flex;
+.highlight-item {
+  display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.45rem 1rem;
-  border-radius: 100px;
-  background: rgba(0, 166, 81, 0.08);
-  border: 1px solid rgba(0, 166, 81, 0.18);
-  color: var(--green-dk);
-  font-family: "Inter", sans-serif;
-  font-size: 0.8rem;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 0.88rem;
   font-weight: 600;
-  backdrop-filter: blur(10px);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
 }
 
-.dark .stat-pill {
-  background: rgba(0, 200, 83, 0.1);
-  border-color: rgba(0, 200, 83, 0.2);
-  color: #00c853;
+.highlight-item svg {
+  color: var(--brand-primary);
 }
 
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* ══ SECTIONS ══════════════════════════════════════════════════════════ */
+.about-section,
+.changelog-section {
+  padding: 4.25rem 0;
 }
 
-/* ══ SHARED SECTION LAYOUT ════════════════════════════════════ */
-.about-section {
-  padding: 5rem 0;
-  background: var(--surface);
-}
-
-.about-container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 2.5rem;
+.pipeline-band {
+  padding: 4.25rem 0;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
 }
 
 .section-head {
-  margin-bottom: 3rem;
-}
-
-.section-eyebrow {
-  display: inline-block;
-  font-family: "Inter", sans-serif;
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--green);
-  margin-bottom: 0.6rem;
+  max-width: 64ch;
+  margin-bottom: 2.5rem;
 }
 
 .section-title {
-  font-family: "Lora", Georgia, serif;
-  font-size: clamp(1.65rem, 3vw, 2.15rem);
+  font-family: var(--font-serif);
+  font-size: clamp(1.55rem, 3vw, 2rem);
   font-weight: 700;
-  color: var(--ink);
-  margin: 0 0 0.75rem;
-  line-height: 1.25;
-}
-
-.section-sub {
-  font-family: "Source Sans 3", sans-serif;
-  font-size: 1rem;
-  color: var(--ink-2);
-  line-height: 1.7;
-  max-width: 600px;
-  margin: 0 auto;
-}
-
-/* ── Feature Cards (3-column grid) ────────────────────────── */
-.feature-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
-  margin-bottom: 4rem;
-}
-
-.feature-card {
-  background: var(--paper);
-  border: 1px solid var(--rule);
-  border-radius: 18px;
-  padding: 2rem 1.75rem;
-  transition:
-    transform 0.25s ease,
-    box-shadow 0.25s ease,
-    border-color 0.25s ease;
-}
-
-.feature-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 16px 36px rgba(0, 166, 81, 0.07);
-  border-color: rgba(0, 166, 81, 0.25);
-}
-
-.dark .feature-card {
-  background: rgba(18, 18, 18, 0.7);
-  border-color: rgba(255, 255, 255, 0.06);
-}
-
-.feat-icon-wrap {
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 1.25rem;
-}
-
-.feat-icon-wrap.green {
-  background: rgba(0, 166, 81, 0.1);
-  color: #00a651;
-}
-.feat-icon-wrap.teal {
-  background: rgba(16, 185, 129, 0.1);
-  color: #10b981;
-}
-.feat-icon-wrap.emerald {
-  background: rgba(52, 211, 153, 0.1);
-  color: #34d399;
-}
-
-.feat-title {
-  font-family: "Lora", Georgia, serif;
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--ink);
+  color: var(--text-primary);
   margin: 0 0 0.65rem;
 }
 
-.feat-body {
-  font-family: "Source Sans 3", sans-serif;
-  font-size: 0.9rem;
-  line-height: 1.7;
-  color: var(--ink-2);
+.section-sub {
+  font-size: 1rem;
+  line-height: 1.68;
+  color: var(--text-secondary);
   margin: 0;
 }
 
-/* ── Processing Pipeline ───────────────────────────────────── */
-.pipeline-section {
-  background: var(--paper);
-  border: 1px solid var(--rule);
-  border-radius: 20px;
-  padding: 3rem 2.5rem;
+/* ══ PILLARS ═══════════════════════════════════════════════════════════ */
+.pillar-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
 }
 
-.dark .pipeline-section {
-  background: rgba(18, 18, 18, 0.5);
-  border-color: rgba(255, 255, 255, 0.06);
-}
-
-.pipeline-steps {
+.pillar-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 1.6rem;
   display: flex;
-  align-items: flex-start;
-  gap: 0;
-  flex-wrap: wrap;
-  row-gap: 1.5rem;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.pillar-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  background: var(--brand-soft);
+  border: 1px solid var(--brand-soft-border);
+  color: var(--brand-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dark .pillar-icon {
+  color: var(--brand-primary);
+}
+
+.pillar-title {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.pillar-body {
+  font-size: 0.94rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.pillar-body code {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  background: var(--bg-tertiary);
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  color: var(--text-primary);
+}
+
+/* ══ PIPELINE ══════════════════════════════════════════════════════════ */
+.pipeline-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1.15rem;
 }
 
 .pipeline-step {
-  flex: 1;
-  min-width: 160px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 1.25rem;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
   gap: 0.75rem;
-  padding: 0 1rem;
 }
 
-.p-step-num {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: var(--green-dim);
-  border: 2px solid rgba(0, 166, 81, 0.25);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: "Lora", serif;
-  font-size: 0.9rem;
+.step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--brand-strong);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
   font-weight: 700;
-  color: var(--green);
-  flex-shrink: 0;
-}
-
-.p-step-body h4 {
-  font-family: "Inter", sans-serif;
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: var(--ink);
-  margin: 0 0 0.3rem;
-}
-
-.p-step-body p {
-  font-family: "Source Sans 3", sans-serif;
-  font-size: 0.8rem;
-  line-height: 1.55;
-  color: var(--ink-3);
-  margin: 0;
-}
-
-.pipeline-arrow {
-  color: var(--green);
-  opacity: 0.5;
-  display: flex;
-  align-items: center;
-  padding-top: 0.9rem;
-  flex-shrink: 0;
-}
-
-/* ══ FOOTER CTA ═══════════════════════════════════════════════ */
-.cta-section {
-  padding: 5rem 2.5rem;
-  text-align: center;
-  background: var(--surface);
-}
-
-.cta-inner {
-  max-width: 580px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-}
-
-.cta-title {
-  font-family: "Lora", Georgia, serif;
-  font-size: clamp(1.65rem, 3vw, 2.2rem);
-  font-weight: 700;
-  color: var(--ink);
-  margin: 0;
-  line-height: 1.25;
-}
-
-.cta-sub {
-  font-family: "Source Sans 3", sans-serif;
-  font-size: 1rem;
-  color: var(--ink-2);
-  line-height: 1.7;
-  margin: 0;
-}
-
-.cta-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-  padding: 0.8rem 2rem;
-  background: var(--green);
-  color: #ffffff;
-  border-radius: 100px;
-  text-decoration: none;
-  font-family: "Inter", sans-serif;
-  font-size: 0.9rem;
+  justify-content: center;
+}
+
+.dark .step-num {
+  background: var(--brand-primary);
+  color: #022c22;
+}
+
+.step-body h3 {
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
   font-weight: 700;
-  box-shadow: 0 6px 20px rgba(0, 166, 81, 0.25);
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
+  margin: 0 0 0.4rem;
+  color: var(--text-primary);
 }
 
-.cta-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 28px rgba(0, 166, 81, 0.35);
+.step-body p {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  margin: 0;
 }
 
-/* ── Responsive ───────────────────────────────────────────── */
-@media (max-width: 1024px) {
-  .feature-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 768px) {
-  .feature-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .pipeline-steps {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .pipeline-step {
-    align-items: flex-start;
-    text-align: left;
-    flex-direction: row;
-    padding: 0;
-  }
-
-  .pipeline-arrow {
-    display: none;
-  }
-
-  .hero-section {
-    padding: 100px 20px 60px;
-  }
-
-  .about-container {
-    padding: 0 1.25rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .hero-stats {
-    flex-direction: column;
-    align-items: center;
-  }
-}
-
-/* ── Changelog Section ────────────────────────────────────── */
-.changelog-section {
-  padding: 5rem 0;
-  background: var(--surface);
-  border-top: 1px solid var(--rule);
-}
-
-.loading-state,
-.error-state {
+/* ══ CHANGELOG ═════════════════════════════════════════════════════════ */
+.changelog-list-wrap {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
   gap: 1rem;
-  padding: 3rem;
-  text-align: center;
-  color: var(--ink-2);
-  font-family: "Inter", sans-serif;
-  font-size: 0.95rem;
+}
+
+.release-card {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 1.5rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 1.5rem;
+}
+
+.release-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+}
+
+.version-pill {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--brand-strong);
+  background: var(--brand-soft);
+  border: 1px solid var(--brand-soft-border);
+  padding: 0.2rem 0.65rem;
+  border-radius: 6px;
+}
+
+.dark .version-pill {
+  color: var(--brand-primary);
+}
+
+.release-date {
+  font-size: 0.84rem;
+  color: var(--text-tertiary);
+}
+
+.release-title {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 0 0 0.65rem;
+  color: var(--text-primary);
+}
+
+.release-changes {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  color: var(--text-secondary);
+  font-size: 0.93rem;
+  line-height: 1.55;
+}
+
+.status-box {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--text-secondary);
+  font-size: 0.94rem;
+}
+
+.status-error {
+  border-color: var(--red-border);
+  background: var(--red-bg);
+  color: var(--red);
+}
+
+.status-error p {
+  margin: 0;
 }
 
 .spinner {
-  width: 28px;
-  height: 28px;
-  border: 3px solid var(--rule);
-  border-top-color: var(--green);
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--border-color);
+  border-top-color: var(--brand-primary);
   border-radius: 50%;
-  animation: spin 0.8s linear infinite;
+  animation: spin 0.7s linear infinite;
 }
 
 @keyframes spin {
@@ -811,149 +598,82 @@ onMounted(async () => {
   }
 }
 
-.changelog-timeline {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  max-width: 800px;
-  margin: 0 auto;
-  position: relative;
+/* ══ CTA ═══════════════════════════════════════════════════════════════ */
+.cta-section {
+  background: var(--brand-soft);
+  border-top: 1px solid var(--brand-soft-border);
+  padding: 3rem 0;
 }
 
-.timeline-item {
+.cta-inner {
   display: flex;
-  gap: 2rem;
-  align-items: stretch;
-}
-
-.timeline-badge-wrap {
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  width: 70px;
-  flex-shrink: 0;
-}
-
-.timeline-version-badge {
-  font-family: "Schibsted Grotesk", sans-serif;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--green);
-  background: rgba(0, 166, 81, 0.08);
-  border: 1px solid rgba(0, 166, 81, 0.2);
-  padding: 0.4rem 0.8rem;
-  border-radius: 100px;
-  text-align: center;
-  box-shadow: 0 4px 10px rgba(0, 166, 81, 0.05);
-}
-
-.dark .timeline-version-badge {
-  background: rgba(0, 200, 83, 0.12);
-  border-color: rgba(0, 200, 83, 0.25);
-  color: #00c853;
-}
-
-.timeline-line {
-  width: 2px;
-  flex: 1;
-  background: var(--rule);
-  margin-top: 0.75rem;
-  border-radius: 2px;
-}
-
-.timeline-item:last-child .timeline-line {
-  display: none;
-}
-
-.timeline-content-card {
-  flex: 1;
-  background: var(--paper);
-  border: 1px solid var(--rule);
-  border-radius: 16px;
-  padding: 1.5rem;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.01);
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.dark .timeline-content-card {
-  background: rgba(18, 18, 18, 0.7);
-  border-color: rgba(255, 255, 255, 0.05);
-}
-
-.timeline-content-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(0, 166, 81, 0.2);
-  box-shadow: 0 8px 24px rgba(0, 166, 81, 0.05);
-}
-
-.card-header-row {
-  display: flex;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1rem;
-  gap: 1rem;
+  gap: 1.5rem;
   flex-wrap: wrap;
 }
 
-.changelog-title {
-  font-family: "Lora", Georgia, serif;
-  font-size: 1.15rem;
+.cta-title {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
   font-weight: 700;
-  color: var(--ink);
+  margin: 0 0 0.35rem;
+  color: var(--text-primary);
+}
+
+.cta-sub {
+  font-size: 0.96rem;
+  color: var(--text-secondary);
   margin: 0;
 }
 
-.changelog-date {
-  font-family: "Inter", sans-serif;
-  font-size: 0.8rem;
+.cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--brand-strong);
+  color: #ffffff;
+  text-decoration: none;
   font-weight: 600;
-  color: var(--ink-3);
+  font-size: 0.95rem;
+  padding: 0.75rem 1.4rem;
+  border-radius: 8px;
+  transition: background-color 0.15s ease;
 }
 
-.changelog-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
+.dark .cta-btn {
+  background: var(--brand-primary);
+  color: #022c22;
 }
 
-.changelog-list li {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
+.cta-btn:hover {
+  background: var(--brand-hover);
+  color: #ffffff;
 }
 
-.bullet-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--green);
-  margin-top: 0.55rem;
-  flex-shrink: 0;
+/* ══ RESPONSIVE ════════════════════════════════════════════════════════ */
+@media (max-width: 960px) {
+  .pillar-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pipeline-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-.change-text {
-  font-family: "Source Sans 3", sans-serif;
-  font-size: 0.9rem;
-  line-height: 1.5;
-  color: var(--ink-2);
-}
+@media (max-width: 640px) {
+  .about-container {
+    padding: 0 1.25rem;
+  }
 
-@media (max-width: 768px) {
-  .timeline-item {
-    flex-direction: column;
+  .pipeline-list {
+    grid-template-columns: 1fr;
+  }
+
+  .release-card {
+    grid-template-columns: 1fr;
     gap: 0.75rem;
-  }
-  .timeline-badge-wrap {
-    flex-direction: row;
-    width: auto;
-    align-items: center;
-    gap: 1rem;
-  }
-  .timeline-line {
-    display: none !important;
   }
 }
 </style>

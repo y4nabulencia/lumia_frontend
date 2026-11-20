@@ -226,8 +226,10 @@ const initScrollObserver = () => {
     threshold: 0
   })
 
-  // Observe all section headers or main section divs
-  const sections = document.querySelectorAll('#abstract-section, .journal-section-heading, #references-section')
+  // Observe the actual section elements that carry the section IDs
+  const sections = document.querySelectorAll(
+    '#abstract-section, #introduction-section, #methods-section, #rad-section, #references-section'
+  )
   sections.forEach(s => observer?.observe(s))
 }
 
@@ -451,6 +453,7 @@ const stripMarkers = (text: string): string => {
 
   return cleanedText
     .replace(/\[{1,2}(?:TABLE|FIGURE)_IMAGE:.*?\]{1,2}/gi, '')
+    .replace(/\[\[SUBHEADING:(.*?)\]\]/gi, '\n\n$1\n')
     .replace(/[^\S\n]{2,}/g, ' ')
     .replace(/\n{3,}/g, '\n\n')
     .trim()
@@ -730,12 +733,23 @@ const pyramidTitleLines = computed((): string[] => {
               </article>
 
               <!-- Sheet 2: Introduction -->
-              <article v-if="paper.introduction || paper.introduction_summary" class="journal-paper-sheet" id="introduction-section">
+              <article v-if="hasStructured('introduction') || paper.introduction || paper.introduction_summary" class="journal-paper-sheet" id="introduction-section">
                 <div class="journal-section-heading">
                   <span>INTRODUCTION</span>
                 </div>
                 <div class="journal-body">
-                  <template v-if="paper.introduction_summary">
+                  <div v-if="hasStructured('introduction')">
+                    <template v-for="(block, i) in getStructuredBlocks('introduction')" :key="i">
+                      <div v-if="block.type === 'subheading'" class="journal-subheading">{{ block.text }}</div>
+                      <div v-else-if="block.type === 'table-image'" class="journal-figure">
+                        <img :src="block.text" :alt="block.id" class="journal-figure-img"
+                          @click="openZoomModal(block.text)" />
+                      </div>
+                      <p v-else-if="block.type === 'table-label'" class="journal-figure-caption">{{ block.text }}</p>
+                      <p v-else class="journal-para">{{ block.text }}</p>
+                    </template>
+                  </div>
+                  <template v-else-if="paper.introduction_summary">
                     <div v-for="(block, idx) in parseSummaryBlocks(paper.introduction_summary as string)"
                       :key="idx">
                       <p v-if="block.heading" class="journal-subheading">{{ block.heading }}</p>
@@ -1083,28 +1097,25 @@ const pyramidTitleLines = computed((): string[] => {
 
   min-height: 100vh;
   background: var(--surface);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-sans);
   color: var(--ink);
   position: relative;
-  overflow: hidden;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  overflow-x: clip;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* Translucent floating glowing green shapes */
-.hero-bg-shapes {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-}
-
+/* Remove decorative glowing blobs */
+.hero-bg-shapes,
 .floating-shape {
-  position: absolute;
-  background: linear-gradient(135deg, var(--green) 0%, transparent 80%);
-  border-radius: 50%;
-  filter: blur(120px);
-  opacity: 0.04;
-  pointer-events: none;
+  display: none;
+}
+
+#abstract-section,
+#introduction-section,
+#methods-section,
+#rad-section,
+#references-section {
+  scroll-margin-top: 88px;
 }
 
 .dark .floating-shape {
@@ -1159,60 +1170,58 @@ const pyramidTitleLines = computed((): string[] => {
   align-items: start;
 }
 
-/* ── Left Sidebar (TOC) ────────────────────────────────── */
+/* ── Left Sidebar (TOC — sticks smoothly on scroll) ──────── */
 .journal-toc {
   position: sticky;
-  top: calc(52px + 2rem);
+  top: 84px;
+  align-self: start;
   z-index: 10;
 }
 
 .toc-inner {
-  background: rgba(255, 255, 255, 0.45);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(0, 166, 81, 0.08);
-  border-radius: 16px;
-  padding: 1.5rem;
-  box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.02);
-}
-
-.dark .toc-inner {
-  background: rgba(15, 15, 15, 0.5);
-  border-color: rgba(255, 255, 255, 0.05);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 1.25rem;
+  box-shadow: var(--shadow-sm);
 }
 
 .toc-label {
-  font-size: 0.72rem;
+  font-family: var(--font-serif);
+  font-size: 0.92rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--green);
-  margin-bottom: 1.25rem;
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--rule);
+  color: var(--brand-strong);
+  margin: 0 0 0.85rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.dark .toc-label {
+  color: var(--brand-primary);
 }
 
 .toc-list {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.25rem;
 }
 
 .toc-item {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  font-size: 0.82rem;
+  gap: 0.65rem;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
   font-weight: 600;
   color: var(--ink-2);
   text-decoration: none;
   background: transparent;
   border: none;
-  padding: 0.5rem 0.75rem;
-  border-radius: 8px;
+  padding: 0.48rem 0.65rem;
+  border-radius: 6px;
   cursor: pointer;
   text-align: left;
-  transition: all 0.2s cubic-bezier(0.165, 0.84, 0.44, 1);
+  transition: color 0.15s ease, background-color 0.15s ease;
   width: 100%;
 }
 
@@ -1221,19 +1230,21 @@ const pyramidTitleLines = computed((): string[] => {
   height: 6px;
   background: var(--ink-3);
   border-radius: 50%;
-  transition: all 0.2s ease;
+  transition: background-color 0.15s ease;
   flex-shrink: 0;
 }
 
 .toc-item:hover {
-  color: var(--green);
-  background: rgba(0, 166, 81, 0.05);
-  transform: translateX(3px);
+  color: var(--brand-strong);
+  background: var(--brand-soft);
+}
+
+.dark .toc-item:hover {
+  color: var(--brand-primary);
 }
 
 .toc-item:hover .toc-bullet {
-  background: var(--green);
-  transform: scale(1.3);
+  background: var(--brand-primary);
 }
 
 .toc-item.active {
@@ -1493,37 +1504,39 @@ const pyramidTitleLines = computed((): string[] => {
 
 /* Abstract segment inside paper */
 .journal-abstract-plain {
-  padding: 2rem;
-  background: rgba(0, 166, 81, 0.03);
-  border-left: 4px solid var(--green);
-  border-radius: 0 12px 12px 0;
-  margin-bottom: 1.5rem;
-}
-
-.dark .journal-abstract-plain {
-  background: rgba(0, 200, 83, 0.04);
+  padding: 1.5rem 1.75rem;
+  background: var(--brand-soft);
+  border-left: 3px solid var(--brand-primary);
+  border-radius: 0 8px 8px 0;
+  margin-bottom: 2rem;
 }
 
 .journal-abstract-label {
   display: block;
-  font-family: 'Lora', serif;
-  font-size: 1.15rem;
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
   font-weight: 700;
-  color: var(--green);
-  margin-bottom: 0.75rem;
+  color: var(--brand-strong);
+  margin-bottom: 0.6rem;
+}
+
+.dark .journal-abstract-label {
+  color: var(--brand-primary);
 }
 
 .journal-abstract-text {
-  font-size: 0.95rem;
+  font-family: var(--font-serif);
+  font-size: 1rem;
   line-height: 1.75;
-  color: var(--ink-2);
-  text-align: justify;
+  color: var(--ink);
+  text-align: left;
+  max-width: 68ch;
 }
 
 .journal-keywords {
   margin-top: 1rem;
-  font-size: 0.82rem;
-  color: var(--ink-3);
+  font-size: 0.86rem;
+  color: var(--ink-2);
 }
 
 .journal-keywords strong {
@@ -1534,108 +1547,85 @@ const pyramidTitleLines = computed((): string[] => {
   border: none;
   height: 1px;
   background: var(--rule);
-  margin: 3rem 0;
+  margin: 2.5rem 0;
 }
 
-/* ── 2-Column IMRAD Body (academic journal format) ── */
+/* ── Single-Column Editorial IMRAD Body (optimal ~68ch reading measure) ── */
 .journal-body {
   display: block;
   width: 100%;
-  column-count: 2;
-  column-gap: 3rem;
-  column-rule: 1px solid rgba(0, 0, 0, 0.06);
-  text-align: justify;
+  max-width: 68ch;
+  margin: 0 auto;
+  text-align: left;
   box-sizing: border-box;
 }
 
-.dark .journal-body {
-  column-rule-color: rgba(255, 255, 255, 0.04);
-}
-
-/* Prevent headings and section blocks from being split across columns */
-.journal-section-heading {
-  break-inside: avoid;
-  break-after: avoid;
-  column-span: none;
-}
-
-.journal-section-content {
-  break-inside: auto;
-}
-
-/* Keep figures from splitting */
-.journal-figure {
-  break-inside: avoid;
-}
-
-/* References full-width below 2-col body */
+/* References full-width below IMRAD body */
 .journal-references-section {
-  columns: 1 !important;
-  column-rule: none !important;
-  border-top: 2px solid var(--green);
-  padding-top: 2.5rem;
-  margin-top: 2rem;
-}
-
-/* Collapse to 1 column on narrow screens */
-@media (max-width: 900px) {
-  .journal-body {
-    column-count: 1;
-    column-gap: 0;
-    column-rule: none;
-  }
+  max-width: 68ch;
+  margin: 2.5rem auto 0;
+  border-top: 1px solid var(--border-strong);
+  padding-top: 2rem;
 }
 
 /* IMRAD Section Headings & Text */
 .journal-section-heading {
-  font-family: 'Lora', serif;
+  font-family: var(--font-serif);
   font-size: 1.45rem;
-  font-weight: 600;
-  color: var(--green);
-  margin: 3rem 0 1.25rem;
+  font-weight: 700;
+  color: var(--brand-strong);
+  max-width: 68ch;
+  margin: 2.75rem auto 1.25rem;
   padding-bottom: 0.5rem;
-  border-bottom: 2px solid var(--green);
+  border-bottom: 1.5px solid var(--border-color);
+  letter-spacing: -0.01em;
+}
+
+.dark .journal-section-heading {
+  color: var(--brand-primary);
 }
 
 .journal-section-content {
-  margin-bottom: 2.5rem;
+  margin-bottom: 2.25rem;
 }
 
 .journal-subheading {
-  font-family: 'Lora', serif;
+  font-family: var(--font-serif);
   font-size: 1.15rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--ink);
-  margin: 2rem 0 0.85rem;
+  margin: 1.9rem 0 0.65rem;
+  line-height: 1.35;
 }
 
 .journal-para {
-  font-size: 0.96rem;
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
   line-height: 1.8;
   color: var(--ink-2);
-  margin-bottom: 1.25rem;
-  text-align: justify;
+  margin: 0 0 1.15rem;
+  text-align: left;
 }
 
 .journal-no-content {
   color: var(--ink-3);
   font-style: italic;
-  font-size: 0.88rem;
+  font-size: 0.9rem;
 }
 
 .journal-figure {
-  margin: 2rem 0;
+  margin: 1.75rem 0;
   text-align: center;
   background: var(--bg-secondary);
   border: 1px solid var(--rule);
   padding: 1rem;
-  border-radius: 12px;
+  border-radius: 8px;
 }
 
 .journal-figure-img {
   max-width: 100%;
-  max-height: 380px;
-  border-radius: 8px;
+  max-height: 460px;
+  border-radius: 6px;
   cursor: zoom-in;
   transition: transform 0.2s ease;
 }

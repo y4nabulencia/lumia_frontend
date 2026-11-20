@@ -107,8 +107,8 @@ const getValidToken = (): string | null => {
 };
 
 const getAuthHeaders = (): Record<string, string> => {
-  // Authorization is now handled automatically via secure HttpOnly cookies
-  return {};
+  const token = getValidToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
 import { useToastStore } from "../stores/toast";

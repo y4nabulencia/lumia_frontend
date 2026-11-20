@@ -4,20 +4,19 @@
 <template>
   <footer class="site-footer">
     <div class="footer-inner">
-
       <div class="footer-grid">
-
         <!-- Brand -->
         <div class="footer-brand">
           <RouterLink to="/" class="footer-logo">
-            <img src="/lumia_logo.ico" style="width: 28px; height: 28px;" />
+            <img src="/lumia_logo.ico" alt="LUMIA" class="footer-logo-img" />
             <div class="logo-text">
-              UMIA <span class="logo-text--sub">Archiving</span>
+              <span>LUMIA</span>
+              <span class="logo-text--sub">Academic Archive</span>
             </div>
           </RouterLink>
           <p class="brand-desc">
-            An institutional research repository with full-text retrieval,
-            BERT-NLP semantic search, and IMRAD-aware deep indexing.
+            An institutional research archive for structured IMRAD reading,
+            semantic retrieval, and methodological discovery.
           </p>
         </div>
 
@@ -26,131 +25,114 @@
           <h4 class="col-title">Collection</h4>
           <ul class="col-links">
             <li>
-              <RouterLink :to="{ name: 'explore', query: { q: '' } }">Browse All</RouterLink>
+              <RouterLink :to="{ name: 'explore', query: { q: '' } }">Browse all papers</RouterLink>
             </li>
             <li>
-              <RouterLink :to="{ name: 'explore', query: { q: 'Thesis' } }">Thesis</RouterLink>
+              <RouterLink :to="{ name: 'explore', query: { q: 'Thesis' } }">Undergraduate theses</RouterLink>
             </li>
             <li>
-              <RouterLink :to="{ name: 'explore', query: { q: 'Capstone' } }">Capstone Projects</RouterLink>
+              <RouterLink :to="{ name: 'explore', query: { q: 'Capstone' } }">Capstone projects</RouterLink>
             </li>
           </ul>
         </div>
 
-        <!-- Institutional section || Optional - can be uncommented and customized as needed -->
-        <!--
+        <!-- Resources -->
         <div class="footer-col">
-          <h4 class="col-title">Institution</h4>
+          <h4 class="col-title">Platform</h4>
           <ul class="col-links">
-            <li><a href="https://cvsu.edu.ph" target="_blank" rel="noopener">Cavite State University</a></li>
-            <li><a href="#">Department of Computer Science</a></li>
-            <li><a href="#">University Library</a></li>
+            <li>
+              <RouterLink :to="{ name: 'about' }">About the archive</RouterLink>
+            </li>
+            <li>
+              <RouterLink :to="{ name: 'explore' }">Semantic search</RouterLink>
+            </li>
           </ul>
         </div>
-         -->
-
       </div>
 
+      <div class="footer-bottom">
+        <span class="copyright">LUMIA Research Repository</span>
+        <span class="powered">Local IMRAD Indexing &amp; Semantic Retrieval</span>
+      </div>
     </div>
   </footer>
 </template>
 
 <style scoped>
-
 .site-footer {
-  background: #0d1f12;
-  border-top: 3px solid #00a651;
-  padding: 3.5rem 2rem 2rem;
+  background: #064e3b;
+  color: #ecfdf5;
+  border-top: 1px solid #065f46;
+  padding: 3rem 2rem 2rem;
   margin-top: auto;
-  font-family: 'Source Sans 3', sans-serif;
-  position: relative;
+  font-family: var(--font-sans);
 }
 
-/* Subtle dot-grid — matches hero */
-.site-footer::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-  background-size: 28px 28px;
-  pointer-events: none;
+.dark .site-footer {
+  background: #081210;
+  border-top-color: var(--border-color);
 }
 
 .footer-inner {
-  max-width: 1080px;
+  max-width: 1120px;
   margin: 0 auto;
-  position: relative;
-  z-index: 1;
 }
 
-/* Grid */
 .footer-grid {
   display: grid;
-  grid-template-columns: 1.8fr 1fr 1fr;
-  gap: 3rem;
-  padding-bottom: 2.5rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  margin-bottom: 1.75rem;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 2.5rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid rgba(167, 243, 208, 0.16);
+  margin-bottom: 1.5rem;
 }
 
-/* Brand col */
 .footer-logo {
   display: inline-flex;
   align-items: center;
   gap: 0.65rem;
   text-decoration: none;
-  margin-bottom: 1.1rem;
+  margin-bottom: 0.9rem;
 }
 
-.logo-icon {
-  background: #00a651;
-  width: 32px;
-  height: 32px;
-  border-radius: 5px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
+.footer-logo-img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
 }
 
 .logo-text {
-  font-family: 'Lora', serif;
-  font-size: 1.25rem;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
   font-weight: 700;
-  color: #fff;
+  color: #ffffff;
   display: flex;
   flex-direction: column;
-  line-height: 0.8;
+  line-height: 1.05;
 }
 
 .logo-text--sub {
-  font-family: 'Source Sans 3', sans-serif;
-  font-size: 0.5rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
-  color: #00a651;
-  margin-top: 3px;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #a7f3d0;
+  letter-spacing: 0.02em;
 }
 
 .brand-desc {
-  font-size: 0.82rem;
-  color: rgba(255, 255, 255, 0.38);
-  line-height: 1.7;
+  font-size: 0.9rem;
+  color: rgba(236, 253, 245, 0.78);
+  line-height: 1.65;
   margin: 0;
-  max-width: 300px;
+  max-width: 36ch;
 }
 
-/* Link columns */
 .col-title {
-  font-size: 0.65rem;
+  font-family: var(--font-serif);
+  font-size: 0.92rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: rgba(255, 255, 255, 0.35);
-  margin: 0 0 1rem;
-  padding-bottom: 0.6rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  margin: 0 0 0.85rem;
 }
 
 .col-links {
@@ -159,50 +141,35 @@
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.45rem;
 }
 
 .col-links a {
-  font-size: 0.84rem;
-  color: rgba(255, 255, 255, 0.48);
+  font-size: 0.9rem;
+  color: rgba(236, 253, 245, 0.78);
   text-decoration: none;
-  transition: color 0.14s, padding-left 0.14s;
-  display: block;
+  transition: color 0.15s ease;
+  display: inline-block;
   padding: 0.1rem 0;
 }
 
 .col-links a:hover {
-  color: #fff;
-  padding-left: 4px;
+  color: #a7f3d0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-/* Bottom bar */
 .footer-bottom {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.75rem;
+  font-size: 0.82rem;
+  color: rgba(236, 253, 245, 0.62);
 }
 
-.copyright {
-  font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.25);
-}
-
-.powered {
-  font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.22);
-}
-
-.powered em {
-  font-style: italic;
-  font-family: 'Lora', Georgia, serif;
-  color: rgba(0, 166, 81, 0.7);
-}
-
-/* Responsive */
-@media (max-width: 860px) {
+@media (max-width: 820px) {
   .footer-grid {
     grid-template-columns: 1fr 1fr;
     gap: 2rem;
@@ -220,13 +187,13 @@
 @media (max-width: 560px) {
   .footer-grid {
     grid-template-columns: 1fr;
-    gap: 1.75rem;
+    gap: 1.5rem;
   }
 
   .footer-bottom {
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.4rem;
+    gap: 0.35rem;
   }
 }
 </style>

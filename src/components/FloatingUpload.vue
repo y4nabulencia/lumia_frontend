@@ -50,77 +50,71 @@ const handleUpload = () => {
 <style scoped>
 .floating-upload-btn {
   position: fixed;
-  bottom: 2rem;
-  right: 2rem;
-  background-color: var(--accent-primary);
+  bottom: 1.75rem;
+  right: 1.75rem;
+  background-color: var(--brand-strong);
   color: #ffffff;
-  border: none;
+  border: 1px solid var(--border-strong);
   border-radius: 999px;
-  height: 52px;
-  min-width: 52px;
-  padding: 0 1.25rem;
+  height: 46px;
+  min-width: 46px;
+  padding: 0 1.15rem;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   z-index: 999;
-  box-shadow: 0 8px 24px -6px rgba(0, 166, 81, 0.4);
-  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dark .floating-upload-btn {
+  background-color: var(--brand-primary);
+  color: #022c22;
+  border-color: var(--brand-primary);
 }
 
 .fab-content {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.5rem;
 }
 
 .fab-label {
-  font-family: 'Source Sans 3', sans-serif;
-  font-size: 0.95rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 600;
   white-space: nowrap;
 }
 
 .floating-upload-btn:hover {
-  transform: translateY(-4px) scale(1.02);
-  background-color: #008f45; /* Slightly darker green for hover */
-  box-shadow: 0 12px 32px -8px rgba(0, 166, 81, 0.5);
+  background-color: var(--brand-hover);
+  color: #ffffff;
+  box-shadow: var(--shadow-lg);
 }
-
-.floating-upload-btn:active {
-  transform: translateY(0) scale(0.96);
-}
-
-/* Desktop: Only show label on hover for a cleaner look, or always show it? 
-   Let's keep it visible for clear action, but we could make it expand.
-*/
 
 @media (max-width: 768px) {
   .floating-upload-btn {
-    bottom: 1.5rem;
-    right: 1.5rem;
-    height: 48px;
-    min-width: 48px;
-    padding: 0 1rem;
+    bottom: 1.25rem;
+    right: 1.25rem;
+    height: 44px;
+    min-width: 44px;
+    padding: 0 0.85rem;
   }
-  
+
   .fab-label {
-    display: none; /* Icon only on mobile to save space */
+    display: none;
   }
 }
 
-/* Transition */
 .fab-fade-enter-active,
 .fab-fade-leave-active {
-  transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
 .fab-fade-enter-from,
 .fab-fade-leave-to {
   opacity: 0;
-  transform: scale(0.5) translateY(20px);
+  transform: translateY(10px);
 }
 </style>

@@ -137,29 +137,28 @@ const handleSearch = () => {
       <div class="hero-content">
         
         <!-- Lumia Header Masthead (Lumia Header Text inherited from previous page) -->
+        <!-- Calm Editorial Masthead -->
         <div class="hero-masthead">
-          <span class="masthead-rule"></span>
-          <span class="masthead-label">Lumia · Research Retrieval System</span>
-          <span class="masthead-rule"></span>
+          <span class="masthead-label">Academic Research Archive</span>
         </div>
-        
-        <!-- Animated Lumia Header Brand Text (logo acts as L + umia text with gradient shine animation) -->
+
+        <!-- Brand Title -->
         <div class="hero-brand">
           <h1 class="hero-title">
             <img src="/lumia_logo.png" alt="Lumia Logo" class="brand-logo" />
-            <span class="title-text">umia</span>
+            <span class="title-text">UMIA</span>
           </h1>
         </div>
 
-        <!-- Animated Greeting text below Lumia title -->
-        <div class="hero-greeting animate-greeting">
+        <!-- Greeting -->
+        <p class="hero-greeting">
           {{ greetingText }}
-        </div>
-        
+        </p>
+
         <!-- Subtitle -->
         <p class="hero-subtitle">
-          Experience the next-level of thesis archiving system with smarter ways using, <br />
-          OCR + IMRAD services and BERT embedding for semantic search.
+          Search undergraduate theses and capstone projects by title, methodology,
+          or findings using local IMRAD indexing and semantic retrieval.
         </p>
         
         <!-- Search Input Box -->
@@ -280,22 +279,19 @@ const handleSearch = () => {
   --ink-2: var(--text-secondary);
   --ink-3: var(--text-tertiary);
   --rule: var(--border-color);
-  --green: var(--accent-primary);
-  --green-dk: #007d3d;
-  --skeleton-bg: var(--skeleton-bg);
-  --logo-border: var(--logo-border);
-  --logo-bg: var(--logo-bg);
-  
+  --green: var(--brand-primary);
+  --green-dk: var(--brand-strong);
+
   background: var(--bg);
   color: var(--ink);
-  font-family: 'Noto Sans', sans-serif;
+  font-family: var(--font-sans);
   overflow-x: hidden;
 }
 
 .container {
-  max-width: 1200px;
+  max-width: 1040px;
   margin: 0 auto;
-  padding: 0 120px;
+  padding: 0 2rem;
   box-sizing: border-box;
 }
 
@@ -303,147 +299,95 @@ const handleSearch = () => {
 .hero-section {
   position: relative;
   width: 100%;
-  min-height: 100vh;
+  min-height: 76vh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center; /* Center content vertically within the hero section */
-  padding: 100px 0 60px 0; /* Safe padding-top avoids navbar overlap, padding-bottom balances layout */
+  justify-content: center;
+  padding: 112px 0 64px 0;
   overflow: hidden;
   background-color: var(--bg);
+  border-bottom: 1px solid var(--rule);
   box-sizing: border-box;
 }
 
-/* Background image: 115% width and height, centered, top anchored */
+/* Campus view backdrop — clear & grounded, blending smoothly into page surface */
 .hero-bg {
   position: absolute;
   top: 0;
   left: 50%;
-  width: 115%;
-  height: 115%;
+  width: 112%;
+  height: 112%;
   transform: translateX(-50%);
   object-fit: cover;
-  object-position: top;
+  object-position: center top;
+  opacity: 0.42;
   z-index: 1;
   pointer-events: none;
+}
+
+.dark .hero-bg {
+  opacity: 0.28;
 }
 
 .hero-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, 
-    rgba(0, 166, 81, 0.06) 0%, 
-    rgba(255, 255, 255, 0.4) 40%, 
+  background: linear-gradient(
+    180deg,
+    rgba(247, 250, 248, 0.35) 0%,
+    rgba(247, 250, 248, 0.72) 52%,
     var(--bg-primary) 100%
   );
   z-index: 2;
   pointer-events: none;
-  transition: background 0.3s ease;
 }
 
 .dark .hero-overlay {
-  background: linear-gradient(180deg, 
-    rgba(0, 200, 83, 0.12) 0%, 
-    rgba(10, 10, 10, 0.4) 50%, 
+  background: linear-gradient(
+    180deg,
+    rgba(11, 20, 18, 0.42) 0%,
+    rgba(11, 20, 18, 0.76) 55%,
     var(--bg-primary) 100%
   );
 }
 
-/* Translucent floating glowing green shapes behind content to blend correctly */
-.hero-bg-shapes {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-}
-
+/* Hide decorative glowing blobs */
+.hero-bg-shapes,
 .floating-shape {
-  position: absolute;
-  background: linear-gradient(135deg, var(--green) 0%, transparent 80%);
-  border-radius: 50%;
-  filter: blur(90px);
-  opacity: 0.16;
-  pointer-events: none;
+  display: none;
 }
 
-.shape-1 { 
-  width: 500px; 
-  height: 500px; 
-  top: -5%; 
-  left: -5%; 
-  animation: float-shape-1 9s ease-in-out infinite alternate;
-}
-.shape-2 { 
-  width: 420px; 
-  height: 420px; 
-  bottom: 15%; 
-  right: -5%; 
-  opacity: 0.12; 
-  animation: float-shape-2 11s ease-in-out infinite alternate;
-}
-.shape-3 { 
-  width: 320px; 
-  height: 320px; 
-  top: 35%; 
-  left: 55%; 
-  opacity: 0.06; 
-  animation: float-shape-3 8s ease-in-out infinite alternate;
-}
-
-@keyframes float-shape-1 {
-  0% { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(25px, -25px) scale(1.06); }
-}
-
-@keyframes float-shape-2 {
-  0% { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(-20px, 20px) scale(0.94); }
-}
-
-@keyframes float-shape-3 {
-  0% { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(20px, 15px) scale(1.08); }
-}
-
-/* Lumia Academic Masthead Text and Rules */
 .hero-masthead {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 24px;
-  width: 100%;
   justify-content: center;
-  opacity: 0;
-  animation: brand-entrance 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.2s;
-}
-
-.masthead-rule {
-  flex: 1;
-  max-width: 60px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--green), transparent);
+  margin-bottom: 14px;
+  width: 100%;
 }
 
 .masthead-label {
-  font-family: 'Schibsted Grotesk', sans-serif;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--green);
-  text-shadow: 0 0 8px rgba(0, 166, 81, 0.2);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--brand-strong);
+  background: var(--brand-soft);
+  border: 1px solid var(--brand-soft-border);
+  padding: 0.25rem 0.85rem;
+  border-radius: 999px;
 }
 
-
+.dark .masthead-label {
+  color: var(--brand-primary);
+}
 
 /* Hero Content Container */
 .hero-content {
   position: relative;
   z-index: 10;
   width: 100%;
-  max-width: 1200px;
-  padding: 0 120px;
-  margin-top: 0; /* Vertically centered by parent flex container */
+  max-width: 780px;
+  padding: 0 2rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -451,172 +395,97 @@ const handleSearch = () => {
   box-sizing: border-box;
 }
 
-/* Animated Lumia Header Brand Text (logo acts as L + umia text with gradient shine animation) */
 .hero-brand {
   display: flex;
   justify-content: center;
-  margin-bottom: 34px; /* Gap within header elements: 34px */
-  animation: brand-entrance 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  margin-bottom: 14px;
 }
 
 .hero-title {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0;
-  font-family: 'Lora', serif;
-  font-size: clamp(3.5rem, 8vw, 6.5rem);
-  font-weight: 600;
+  gap: 0.2rem;
+  font-family: var(--font-serif);
+  font-size: clamp(2.75rem, 6vw, 4.5rem);
+  font-weight: 700;
   margin: 0;
-  line-height: 1;
-  letter-spacing: -0.02em;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: var(--ink);
 }
 
 .brand-logo {
-  height: 1.3em;
+  height: 1.05em;
   width: auto;
-  filter: drop-shadow(0 0 15px rgba(0, 166, 81, 0.3));
-  animation: brand-pulse 4s ease-in-out infinite;
-  margin-right: -0.05em;
 }
 
 .title-text {
-  margin-left: -0.05em;
-  background: linear-gradient(to right, #000 20%, var(--green) 50%, #000 80%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: shine 8s linear infinite;
+  color: var(--ink);
 }
 
-.dark .title-text {
-  background: linear-gradient(to right, #fff 20%, var(--green) 50%, #fff 80%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-/* Animated Greeting text below Lumia title */
 .hero-greeting {
-  font-family: 'Fustat', sans-serif;
-  font-weight: 700;
-  font-size: 28px;
-  letter-spacing: -0.02em;
-  background: linear-gradient(135deg, var(--green) 0%, #00e676 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  margin-top: -8px;
-  margin-bottom: 34px;
-  opacity: 0;
-  transform: translateY(20px);
-  filter: blur(8px);
-  animation: premium-greeting-reveal 1.4s cubic-bezier(0.19, 1, 0.22, 1) forwards 0.8s,
-             greeting-glow 4s ease-in-out infinite alternate 2.2s;
-  display: inline-block;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 1.25rem;
+  color: var(--brand-strong);
+  margin: 0 0 12px 0;
 }
 
-@keyframes premium-greeting-reveal {
-  0% {
-    opacity: 0;
-    transform: translateY(25px) scale(0.95);
-    filter: blur(8px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0);
-  }
+.dark .hero-greeting {
+  color: var(--brand-primary);
 }
 
-@keyframes greeting-glow {
-  0% {
-    filter: drop-shadow(0 0 2px rgba(0, 200, 83, 0.1));
-  }
-  100% {
-    filter: drop-shadow(0 0 10px rgba(0, 200, 83, 0.35));
-  }
-}
-
-/* Subtitle */
 .hero-subtitle {
-  font-family: 'Fustat', sans-serif;
-  font-weight: 500; /* Fustat Medium */
-  font-size: 20px;
-  letter-spacing: -0.4px;
-  color: var(--ink-2); /* Supports dark mode! */
-  width: 100%;
-  max-width: 800px; /* Expands container to let the subtitle flow beautifully and wrap exactly at <br /> */
-  margin: 0 auto 44px auto; /* Gap between header and search box: 44px */
-  line-height: 1.45;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 1.05rem;
+  color: var(--ink-2);
+  max-width: 56ch;
+  margin: 0 auto 32px auto;
+  line-height: 1.6;
   text-align: center;
 }
 
 /* Search Input Box */
 .search-box {
   width: 100%;
-  max-width: 700px;
-  height: 56px;
-  background: rgba(255, 255, 255, 0.7); /* Frosted glassmorphism */
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1.5px solid rgba(0, 166, 81, 0.15);
-  border-radius: 28px; /* Capsule/pill shape */
-  padding: 0 8px 0 20px;
+  max-width: 660px;
+  height: 54px;
+  background: var(--bg-secondary);
+  border: 1.5px solid var(--border-color);
+  border-radius: 10px;
+  padding: 0 8px 0 18px;
   display: flex;
   align-items: center;
   position: relative;
   box-sizing: border-box;
-  box-shadow: 0 15px 35px rgba(0, 166, 81, 0.06), 0 2px 4px rgba(0, 0, 0, 0.02);
-  transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
-  margin: 0 auto 44px auto; /* Gap below subtitle: 44px */
+  box-shadow: var(--shadow-md);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  margin: 0 auto;
 }
 
 .search-box:focus-within {
-  border-color: var(--green);
-  box-shadow: 0 15px 40px rgba(0, 166, 81, 0.15), 0 2px 4px rgba(0, 0, 0, 0.02);
-  transform: translateY(-1.5px);
-  background: rgba(255, 255, 255, 0.85);
-}
-
-.dark .search-box {
-  background: rgba(10, 10, 10, 0.55);
-  border: 1.5px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 25px rgba(0, 200, 83, 0.03);
-}
-
-.dark .search-box:focus-within {
-  border-color: var(--green);
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5), 0 0 30px rgba(0, 200, 83, 0.06);
-  background: rgba(15, 15, 15, 0.75);
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px var(--green-dim), var(--shadow-md);
 }
 
 .s-icon {
-  color: rgba(0, 166, 81, 0.4);
+  color: var(--ink-3);
   flex-shrink: 0;
-  transition: color 0.2s ease;
+  margin-right: 10px;
 }
 
 .search-box:focus-within .s-icon {
-  color: var(--green);
-}
-
-.dark .s-icon {
-  color: rgba(255, 255, 255, 0.35);
-}
-
-.dark .search-box:focus-within .s-icon {
-  color: var(--green);
+  color: var(--brand-primary);
 }
 
 .search-box input {
   flex: 1;
   border: none;
   outline: none;
-  font-family: 'Inter', sans-serif;
-  font-size: 15px;
-  color: #000000;
+  font-family: var(--font-sans);
+  font-size: 0.98rem;
+  color: var(--text-primary);
   background: transparent;
   padding: 0;
   margin: 0 12px;

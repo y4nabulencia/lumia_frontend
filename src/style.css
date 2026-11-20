@@ -96,103 +96,145 @@
   src: url('./assets/fonts/SourceSans3-Bold.ttf') format('truetype');
 }
 
+/* ── LUMIA Editorial Emerald Design System (Light — Default) ── */
 :root {
-  /* Light Theme Variables */
-  --bg-primary: #f5f7fa;
+  /* Typography */
+  --font-serif: Georgia, 'Lora', 'Times New Roman', serif;
+  --font-sans: 'Source Sans 3', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Core Brand Tokens (DESIGN.md Emerald) */
+  --brand-primary: #10b981;
+  --brand-strong: #064e3b;
+  --brand-hover: #059669;
+  --brand-soft: #ecfdf5;
+  --brand-soft-border: #a7f3d0;
+
+  /* Surfaces (Clean Archival Paper) */
+  --bg-primary: #f7faf8;
   --bg-secondary: #ffffff;
-  --bg-tertiary: #f5f5f2;
-  
-  --text-primary: #181c18;
-  --text-secondary: #3d4239;
-  --text-tertiary: #7a7f75;
-  
-  --border-color: #dfe0db;
-  --accent-primary: #00a651;
-  --accent-secondary: #3b82f6;
-  
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  
-  --navbar-bg: #ffffff;
+  --bg-tertiary: #eef5f1;
+
+  /* Ink & Borders (High Contrast) */
+  --text-primary: #022c22;
+  --text-secondary: #2e4c43;
+  --text-tertiary: #5c766e;
+
+  --border-color: #d6e4de;
+  --border-strong: #065f46;
+
+  /* Accent Aliases */
+  --accent-primary: var(--brand-primary);
+  --accent-secondary: #0f766e;
+
+  /* Subtle, grounded elevation */
+  --shadow-sm: 0 1px 2px rgba(2, 44, 34, 0.05);
+  --shadow-md: 0 4px 12px rgba(2, 44, 34, 0.07);
+  --shadow-lg: 0 14px 32px rgba(2, 44, 34, 0.1);
+
+  --navbar-bg: rgba(255, 255, 255, 0.94);
   --card-bg: #ffffff;
 
   /* Skeleton Loading */
-  --skeleton-bg: #f0f0ec;
-  --skeleton-highlight: #e2e2de;
-  /* Alert Semantic Variables */
+  --skeleton-bg: #e7f0ec;
+  --skeleton-highlight: #d8e7e0;
+
+  /* Feedback & Semantic Alert Tokens */
+  --success: #16a34a;
+  --warning: #d97706;
+  --danger: #dc2626;
+
+  --red: #dc2626;
+  --red-bg: #fef2f2;
+  --red-border: #fecaca;
   --red-dim: #fef2f2;
   --red-dk: #991b1b;
   --red-rule: #fecaca;
+
   --amber-dim: #fffbeb;
-  --amber-dk: #92400e;
+  --amber-dk: #b45309;
   --amber-rule: #fde68a;
+
   --blue-dim: #eff6ff;
-  --blue-dk: #1e40af;
+  --blue-dk: #1d4ed8;
   --blue-rule: #bfdbfe;
 
-  /* Semantic Aliases */
+  /* Legacy Semantic Aliases (kept in sync across all views) */
   --ink: var(--text-primary);
   --ink-2: var(--text-secondary);
   --ink-3: var(--text-tertiary);
   --paper: var(--bg-secondary);
   --surface: var(--bg-primary);
   --rule: var(--border-color);
-  --green: var(--accent-primary);
-  --green-dim: rgba(0, 200, 83, 0.1);
-  --logo-bg: linear-gradient(135deg, var(--accent-primary) 0%, #007d3d 100%);
-  --logo-border: rgba(255, 255, 255, 0.2);
+  --green: var(--brand-primary);
+  --green-dk: var(--brand-strong);
+  --green-dim: rgba(16, 185, 129, 0.1);
+  --logo-bg: var(--brand-strong);
+  --logo-border: rgba(255, 255, 255, 0.16);
 }
 
+/* ── LUMIA Deep Forest Slate (Dark Mode) ────────────────────── */
 .dark {
-  /* True Dark Mode (Pitch Black / Deep Neutral) */
-  --bg-primary: #000000;
-  --bg-secondary: #0a0a0a;
-  --bg-tertiary: #141414;
-  
-  --text-primary: #f0f0f0;
-  --text-secondary: #a0a0a0;
-  --text-tertiary: #707070;
-  
-  --border-color: #262626;
-  --accent-primary: #00c853;
-  --accent-secondary: #3b82f6;
-  
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.8);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.9), 0 2px 4px -1px rgba(0, 0, 0, 0.7);
-  
-  --navbar-bg: #050505;
-  --card-bg: #0a0a0a;
+  --brand-primary: #10b981;
+  --brand-strong: #34d399;
+  --brand-hover: #059669;
+  --brand-soft: rgba(16, 185, 129, 0.12);
+  --brand-soft-border: rgba(52, 211, 153, 0.28);
 
-  /* Skeleton Loading (Visible in True Dark) */
-  --skeleton-bg: #1a1a1a;
-  --skeleton-highlight: #262626;
+  --bg-primary: #0b1412;
+  --bg-secondary: #111d1a;
+  --bg-tertiary: #172723;
 
-  /* Semantic Aliases */
+  --text-primary: #eef6f3;
+  --text-secondary: #a8c4bb;
+  --text-tertiary: #7b9a90;
+
+  --border-color: #203630;
+  --border-strong: #34d399;
+
+  --accent-primary: #10b981;
+  --accent-secondary: #34d399;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.6);
+
+  --navbar-bg: rgba(11, 20, 18, 0.94);
+  --card-bg: #111d1a;
+
+  --skeleton-bg: #172723;
+  --skeleton-highlight: #213731;
+
   --ink: var(--text-primary);
   --ink-2: var(--text-secondary);
   --ink-3: var(--text-tertiary);
   --paper: var(--bg-secondary);
   --surface: var(--bg-primary);
   --rule: var(--border-color);
-  --green: var(--accent-primary);
-  --green-dim: rgba(0, 200, 83, 0.1);
+  --green: var(--brand-primary);
+  --green-dk: #34d399;
+  --green-dim: rgba(16, 185, 129, 0.14);
 
-  /* Alert Semantic Variables (Dark optimized) */
-  --red-dim: #2d1a1a;
-  --red-dk: #ef4444;
-  --red-rule: #4c1d1d;
-  --amber-dim: #2e2616;
-  --amber-dk: #f59e0b;
-  --amber-rule: #453311;
-  --blue-dim: #171f2d;
-  --blue-dk: #3b82f6;
-  --blue-rule: #1e3a8a;
-  --logo-bg: linear-gradient(135deg, #1f2937 0%, #111827 100%);
-  --logo-border: rgba(255, 255, 255, 0.08);
+  --red: #f87171;
+  --red-bg: rgba(220, 38, 38, 0.14);
+  --red-border: rgba(248, 113, 113, 0.32);
+  --red-dim: rgba(220, 38, 38, 0.14);
+  --red-dk: #f87171;
+  --red-rule: rgba(248, 113, 113, 0.32);
+
+  --amber-dim: rgba(217, 119, 6, 0.15);
+  --amber-dk: #fbbf24;
+  --amber-rule: rgba(251, 191, 36, 0.3);
+
+  --blue-dim: rgba(59, 130, 246, 0.14);
+  --blue-dk: #60a5fa;
+  --blue-rule: rgba(96, 165, 250, 0.3);
+
+  --logo-bg: #064e3b;
+  --logo-border: rgba(52, 211, 153, 0.25);
 }
 
-/* Global reset — removes the default browser margin/padding
-   that causes the white border around the viewport */
+/* ── Global Reset & Base Typography ─────────────────────────── */
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -200,87 +242,111 @@
 html, body {
   margin: 0;
   padding: 0;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
   background: var(--bg-primary);
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-serif);
+  color: var(--text-primary);
+  letter-spacing: -0.015em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 #app {
   min-height: 100vh;
 }
 
-/* ── Global Modals (for Teleport) ────────────────────────────── */
+/* ── Global Modals (Teleport) ───────────────────────────────── */
 .zoom-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.85);
+  background: rgba(2, 24, 18, 0.78);
   z-index: 9000;
   display: flex;
   align-items: center;
   justify-content: center;
-  backdrop-filter: blur(8px);
+  padding: 1.5rem;
+  backdrop-filter: blur(4px);
 }
 
 .zoom-modal {
   background: var(--paper);
   border: 1px solid var(--rule);
-  border-radius: 12px;
+  border-radius: 10px;
   max-width: 92vw;
   max-height: 92vh;
   overflow: auto;
   position: relative;
-  padding: 1.2rem;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-lg);
 }
 
 .approval-modal {
   max-width: 420px;
   text-align: center;
-  padding: 2.5rem 2rem;
+  padding: 2.25rem 2rem;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1.2rem;
+  gap: 1rem;
 }
 
 .approval-title {
-  font-family: 'Lora', serif;
-  font-size: 1.5rem;
-  font-weight: 600;
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 700;
   color: var(--ink);
   margin: 0;
 }
 
 .approval-desc {
-  font-size: 0.96rem;
+  font-size: 0.95rem;
   color: var(--ink-2);
   line-height: 1.65;
   margin: 0;
 }
 
 .approval-footer {
-  margin-top: 1.8rem;
+  margin-top: 1.25rem;
   width: 100%;
   display: flex;
-  gap: 1rem;
+  justify-content: center;
+  gap: 0.75rem;
 }
 
 .zoom-close {
   position: absolute;
   top: 0.85rem;
   right: 0.85rem;
-  background: var(--surface);
+  background: var(--bg-tertiary);
   border: 1px solid var(--rule);
-  border-radius: 8px;
+  border-radius: 6px;
   padding: 0.4rem;
   cursor: pointer;
   display: flex;
   align-items: center;
-  color: var(--ink-3);
-  transition: all 0.2s;
+  color: var(--ink-2);
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .zoom-close:hover {
@@ -290,57 +356,67 @@ html, body {
 }
 
 .zoom-img {
-  max-width: 80vw;
-  max-height: 85vh;
+  max-width: 82vw;
+  max-height: 82vh;
   display: block;
   border-radius: 6px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--rule);
 }
 
 .zoom-caption {
   text-align: center;
-  font-size: 0.85rem;
-  color: var(--ink-3);
+  font-family: var(--font-serif);
+  font-size: 0.88rem;
+  color: var(--ink-2);
   margin-top: 0.75rem;
   font-style: italic;
 }
 
-/* ── Common Buttons ──────────────────────────────────────────── */
+/* ── Shared Action Buttons ──────────────────────────────────── */
 .confirm-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  background: var(--green);
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  padding: 0.7rem 1.4rem;
+  justify-content: center;
+  gap: 0.45rem;
+  background: var(--brand-strong);
+  color: #ffffff;
+  border: 1px solid var(--brand-strong);
+  border-radius: 7px;
+  padding: 0.65rem 1.25rem;
+  font-family: var(--font-sans);
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   cursor: pointer;
-  transition: all 0.2s;
-  box-shadow: 0 4px 12px rgba(0, 166, 81, 0.2);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.dark .confirm-btn {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: #022c22;
 }
 
 .confirm-btn:hover {
-  background: #008f45;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(0, 166, 81, 0.3);
+  background: var(--brand-hover);
+  border-color: var(--brand-hover);
+  color: #ffffff;
 }
 
 .cancel-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  background: var(--surface);
+  justify-content: center;
+  gap: 0.45rem;
+  background: transparent;
   color: var(--ink-2);
   border: 1px solid var(--rule);
-  border-radius: 8px;
-  padding: 0.7rem 1.4rem;
-  font-weight: 500;
-  font-size: 0.95rem;
+  border-radius: 7px;
+  padding: 0.65rem 1.25rem;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.92rem;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .cancel-btn:hover {

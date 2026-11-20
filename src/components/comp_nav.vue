@@ -770,46 +770,39 @@ const accessSectionExpanded = ref(true);
 }
 
 .nav-logo:hover {
-  transform: translateY(-1px);
+  opacity: 0.9;
 }
 
 .nav-logo img {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   object-fit: contain;
-  transition: filter 0.2s ease;
-}
-
-.nav-logo:hover img {
-  filter: drop-shadow(0 0 6px rgba(0, 166, 81, 0.3));
 }
 
 .logo-text {
-  font-family: "Lora", serif;
-  font-size: 1.35rem;
-  /* Slightly larger Umia */
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
   font-weight: 700;
-  /* Bolder weight */
   color: var(--text-primary);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   display: flex;
   flex-direction: column;
-  line-height: 0.85;
-  /* Tighter line height for the sub-text */
-  opacity: 0;
+  line-height: 0.95;
+  opacity: 1;
   z-index: 1;
-  animation: text-reveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards 1s;
 }
 
 .logo-text--sub {
-  font-family: "Source Sans 3", sans-serif;
-  font-size: 0.55rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.22em;
-  /* More tracking for Discovery */
-  color: var(--accent-primary);
-  margin-top: 4px;
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--brand-strong);
+  margin-top: 2px;
+}
+
+.dark .logo-text--sub {
+  color: var(--brand-primary);
 }
 
 /* ── Search ────────────────────────────────────────────────────── */
@@ -979,22 +972,25 @@ const accessSectionExpanded = ref(true);
 
 .nav-item {
   text-decoration: none;
-  color: var(--text-primary);
-  font-size: 0.8rem;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 14px;
-  border-radius: 4px;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  padding: 7px 13px;
+  border-radius: 6px;
+  transition: color 0.15s ease, background-color 0.15s ease;
   white-space: nowrap;
   position: relative;
 }
 
-/* Elegant slide-out active indicators */
+.nav-item:hover,
+.nav-item.router-link-active {
+  color: var(--text-primary);
+}
+
 .nav-item::after {
   content: "";
   position: absolute;
@@ -1002,8 +998,8 @@ const accessSectionExpanded = ref(true);
   left: 50%;
   width: 0;
   height: 2px;
-  background: var(--accent-primary);
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  background: var(--brand-primary);
+  transition: width 0.2s ease;
   transform: translateX(-50%);
   border-radius: 2px;
 }

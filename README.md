@@ -1,15 +1,13 @@
 <div align="center">
 
-# 🌐 LUMIA Frontend — Smart Research Discovery & Ingestion Portal
+# 🌐 LUMIA Frontend — Smart Research Discovery & Archiving Portal
 
-**Next-Generation Academic Research Portal Powered by Vue 3, TypeScript, and Vite**
+**Editorial Emerald Academic Repository Built with Vue 3, TypeScript, and Vite**
 
-![Vue.js](https://img.shields.io/badge/Vue.js-4FC08D?style=for-the-badge&logo=vue.js&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Vue.js](https://img.shields.io/badge/Vue.js-3-4FC08D?style=for-the-badge&logo=vue.js&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
-![Pinia](https://img.shields.io/badge/Pinia-FFD859?style=for-the-badge&logo=vuedotjs&logoColor=black)
-![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=for-the-badge&logo=playwright&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-6E9F18?style=for-the-badge&logo=vitest&logoColor=white)
+![Pinia](https://img.shields.io/badge/Pinia-3-FFD859?style=for-the-badge&logo=vuedotjs&logoColor=black)
 
 </div>
 
@@ -17,177 +15,49 @@
 
 ## 📖 Overview
 
-**LUMIA Frontend** is a modern Single Page Application (SPA) designed for academic research discovery, deep semantic querying, and interactive PDF research paper ingestion. Developed with **Vue 3 (Composition API & `<script setup>`)**, **TypeScript**, and **Vite**, it pairs directly with the [LUMIA BERT-NLP Backend](https://github.com/lowlevelpabi/lumia_retrieval_bert).
-
-The portal offers researchers and students an intuitive gateway to semantic academic paper search, IMRAD-section targeted exploration, live PDF thumbnail rendering, and fine-grained control over document vectorization.
+**LUMIA Frontend** is the Vue 3 + TypeScript web interface for the [LUMIA Backend](https://github.com/lowlevelpabi/lumia_retrieval_bert). It provides semantic & IMRAD-section search, a scholarly single-column IMRAD thesis reader with clickable zoomable tables/diagrams, a 3-step PDF upload studio, and a role-based Management Console.
 
 ---
 
-## ✨ Core Features
+## 🆕 Recent Rehab & Fixes (Emerald + Editorial Serif Overhaul)
 
-| Feature | Description |
-|---|---|
-| 🔍 **Deep Semantic & Section Search** | Real-time academic query engine supporting global semantic search as well as explicit IMRAD section filtering (`Introduction`, `Methods`, `Results`, `Discussion`). |
-| 🎛️ **Multi-Faceted Academic Filters** | Narrow down repositories by Year Range, University Department, Degree Program, and Project Type. |
-| 📑 **Interactive 3-Step Ingestion Wizard** | Guided paper upload flow featuring OCR strategy selection (`Smart Extract` vs `Manual Review`), thumbnail generation, and section mapping. |
-| 🖼️ **Page-Level Vectorization Controls** | Inspect extracted text alongside rendered PDF pages and toggle individual pages in and out of vector database indexing. |
-| 📄 **Full Paper Detail & Citation Viewer** | Comprehensive metadata display, dynamic citation generators (APA, IEEE, BibTeX), and context-aware recommendation lists. |
-| 🛡️ **Role-Based Navigation Guards** | Tailored experiences for `Guest`, `Student`, `Faculty`, and `Admin` users with protected management portals. |
-| 🌓 **Adaptive Theme System** | Sleek modern aesthetics supporting dark and light modes with high contrast readability. |
+### UI/UX & Design System
+- **Unified Emerald + Editorial Serif Theme** (`src/style.css`):
+  - Replaced pitch-black `#000` + neon `#00c853` dark mode with high-contrast **Deep Forest Slate** (`#0b1412` / `#111d1a` / `#eef6f3`) and clean **Archival Paper** light mode (`#f7faf8` / `#ffffff` / `#022c22`) anchored by Emerald (`#10b981`, `#064e3b`, `#ecfdf5`, `#a7f3d0`).
+  - Standardized headings and journal reading on `Georgia, 'Lora', serif` and UI controls on `'Source Sans 3'`, fixed previously undefined `--red` / `--red-bg` / `--red-border` variables, and removed decorative glowing blobs and delayed logo animations.
+- **Landing & About Pages** (`home_view.vue`, `about_win.vue`):
+  - Restored the clear campus view backdrop (`imus_campus_scaled.jpg`) on both Home and About heroes with crisp light/dark gradient scrims.
+  - Completely revamped `about_win.vue` with accurate documentation of the local PyMuPDF + MiniLM pipeline, 5-step ingestion flow, and live version changelog.
+- **Scholarly IMRAD Reader** (`detail_win.vue`):
+  - Replaced cramped 2-column justified text with a single `68ch` editorial reading column (`line-height: 1.8`, left-aligned) and full-width zoomable figures/tables.
 
----
-
-## 🏗️ Architecture & Component Flow
-
-```mermaid
-flowchart TD
-    subgraph UI["🖥️ Presentation Layer (Views & Components)"]
-        Home["HomeView ('/')"]
-        Explore["ExploreView ('/explore')"]
-        Detail["DetailView ('/paper/:id')"]
-        Upload["UploadView ('/upload' Wizard)"]
-        Manage["ManagementView ('/management')"]
-        Auth["AuthView & RegisterView"]
-    end
-
-    subgraph RouterGuards["🛡️ Router & Auth Guards"]
-        VueRouter["Vue Router 4"]
-        NavGuard["Navigation Guard (Role / Token check)"]
-    end
-
-    subgraph StateAndComposables["⚙️ State & Composables Layer"]
-        useAuth["useAuth (Token, Roles, State)"]
-        useToast["useToast (Notifications)"]
-        useTheme["useTheme (Light/Dark Toggle)"]
-        PiniaStores["Pinia Stores"]
-    end
-
-    subgraph Network["🌐 API Communication Layer"]
-        ApiClient["HTTP Client (src/services/api.ts)"]
-    end
-
-    subgraph BackendAPI["⚡ LUMIA Backend Gateway"]
-        FastAPI["FastAPI Backend (:8000)"]
-    end
-
-    UI --> VueRouter
-    VueRouter --> NavGuard
-    NavGuard --> useAuth
-    UI --> StateAndComposables
-    StateAndComposables --> ApiClient
-    UI --> ApiClient
-    ApiClient --> FastAPI
-```
-
-For complete technical specifications, view state diagrams, and routing rules, see **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
-
----
-
-## 🧰 Tech Stack
-
-| Category | Technology |
-|---|---|
-| **Core Framework** | **Vue 3** (`<script setup>`, Composition API) |
-| **Language** | **TypeScript 5.9** (Strict Type Checking) |
-| **Tooling & Bundler** | **Vite** (Next-gen frontend tooling) |
-| **State Management** | **Pinia 3.0** & Composition Stores |
-| **Routing** | **Vue Router** with strict authentication/role guards |
-| **Icons & UI** | **Lucide Vue Next**, Vanilla scoped CSS variables |
-| **PDF Handling** | **jsPDF** & dynamic canvas rendering |
-| **Testing** | **Vitest** (Unit tests), **Playwright** (End-to-End tests) |
-| **Linter & Formatter** | **ESLint 9**, **oxlint**, **oxfmt** |
-
----
-
-## 📂 Project Structure
-
-```text
-lumia_frontend_sample/
-├── src/
-│   ├── assets/                      # Global styles, fonts, and icon assets
-│   ├── components/                  # Reusable UI primitives (Modals, Cards, Navbars, Filters)
-│   ├── composables/                 # Shared logic (useAuth, useToast, useTheme)
-│   ├── router/                      # Vue Router route tree and RBAC navigation guards
-│   ├── services/                    # API client layer for backend communication
-│   ├── stores/                      # Pinia state stores
-│   ├── views/                       # Top-level route views
-│   │   ├── home_view.vue            # Hero discovery & featured papers
-│   │   ├── explore_win.vue          # Semantic search & multi-faceted filtering
-│   │   ├── detail_win.vue           # Full paper details, recommendations & citations
-│   │   ├── up_win.vue               # 3-Step interactive upload wizard
-│   │   ├── manage_win.vue           # Admin & Faculty management portal
-│   │   ├── auth_win.vue             # Authentication & login interface
-│   │   ├── reg_win.vue              # Registration interface
-│   │   ├── profile_win.vue          # User profile & bookmark collection
-│   │   └── about_win.vue            # Project documentation & institutional info
-│   ├── App.vue                      # Root Vue application shell
-│   └── main.ts                      # App initialization & plugin mounting
-├── e2e/                             # Playwright end-to-end test suites
-├── public/                          # Static web assets
-├── playwright.config.ts             # E2E test runner configuration
-├── vitest.config.js                 # Unit test configuration
-└── package.json                     # Node.js dependencies and scripts
-```
+### Functional Fixes
+- **Restored `public/` Static Assets**: Populated `public/` (`lumia_logo.png`, `lumia_logo.ico`, `favicon.ico`, `avatar.png`, `imus_campus_scaled.jpg`) so root-relative asset paths load cleanly in Vite dev & production builds.
+- **Fixed Login `401` Loop** (`src/services/api.ts`): Restored `Authorization: Bearer <token>` header in `getAuthHeaders()` to match backend OAuth2 JWT auth.
+- **Fixed Introduction Rendering** (`detail_win.vue`): Switched Introduction to render backend `imrad_structured` blocks identically to Methodology and Results & Discussion (fixing exposed `[[SUBHEADING:...]]` tags and missing Figure 1 images).
+- **Fixed Sticky "Available Sections" Sidebar & Scroll-Spy** (`detail_win.vue`): Changed `.detail-page` from `overflow: hidden` to `overflow-x: clip` so the sidebar glides with scroll, fixed `IntersectionObserver` to track actual section IDs, and added `scroll-margin-top: 88px`.
+- **Workspace Cleanup**: Archived unused `home_view_old.vue` into [`for_fut_integ/`](for_fut_integ/INDEX.md) and added `.env` to `.gitignore`.
 
 ---
 
 ## 🚀 Getting Started
 
-### 1. Prerequisites
-- **Node.js**: `20.19.0` or `>=22.12.0`
-- **LUMIA Backend**: Running instance on `http://localhost:8000` (or configure via environment)
-
-### 2. Setup & Installation
-
 ```bash
-# Clone the repository
-git clone https://github.com/lowlevelpabi/lumia_frontend_sample.git
-cd lumia_frontend_sample
-
-# Install dependencies
+# 1. Install dependencies
 npm install
 
-# Configure environment variables
-cp .env.example .env
-```
+# 2. Configure local backend URL
+echo "VITE_API_BASE_URL=http://localhost:8000/api/v1" > .env
 
-### 3. Development Server
-
-```bash
-# Launch Vite dev server
+# 3. Start Vite dev server
 npm run dev
 ```
 
-The portal will be accessible at: **`http://localhost:5173`**.
+Open **`http://localhost:5173`** (with LUMIA Backend running on `http://127.0.0.1:8000`).
 
-### 4. Build & Testing
+### Build & Type Check
 
 ```bash
-# Type check and build for production
+npm run type-check
 npm run build
-
-# Run unit tests
-npm run test:unit
-
-# Run end-to-end tests
-npm run test:e2e
-
-# Run linter and formatter
-npm run lint
-npm run format
 ```
-
----
-
-## 📚 Documentation Links
-
-- **[UI Walkthrough & Ingestion Guide](docs/FEATURES.md)**
-- **[Frontend Architecture & State Design](docs/ARCHITECTURE.md)**
-
----
-
-<div align="center">
-
-**© LUMIA Academic Information Retrieval Project**
-
-</div>

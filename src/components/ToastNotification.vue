@@ -130,22 +130,17 @@ const handleToggleExpand = (toastId: string) => {
 .toast-card {
   background-color: var(--bg-secondary);
   border: 1px solid var(--border-color);
-  border-radius: 10px;
-  box-shadow:
-    var(--shadow-md),
-    0 8px 24px rgba(0, 0, 0, 0.05);
+  border-radius: 8px;
+  box-shadow: var(--shadow-lg);
   overflow: hidden;
   display: flex;
   flex-direction: column;
   pointer-events: auto;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  backdrop-filter: blur(8px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
 .dark .toast-card {
-  box-shadow:
-    var(--shadow-md),
-    0 8px 24px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow-lg);
 }
 
 /* Header/Body styling */
