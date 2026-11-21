@@ -2,15 +2,16 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { getAuthState } from '../composables/useAuth'
 
 import HomeView from '../views/home_view.vue'
-import ResultsView from '../views/explore_win.vue'
-import DetailView from '../views/detail_win.vue'
-import LoginView from '../views/auth_win.vue'
-import RegisterView from '../views/reg_win.vue'
-import ManagementView from '../views/manage_win.vue'
-import UploadView from '../views/up_win.vue'
-import AboutView from '../views/about_win.vue'
-import ProfileView from '../views/profile_win.vue'
-import NotFound from '../views/not_found.vue'
+
+const ResultsView = () => import('../views/explore_win.vue')
+const DetailView = () => import('../views/detail_win.vue')
+const LoginView = () => import('../views/auth_win.vue')
+const RegisterView = () => import('../views/reg_win.vue')
+const ManagementView = () => import('../views/manage_win.vue')
+const UploadView = () => import('../views/up_win.vue')
+const AboutView = () => import('../views/about_win.vue')
+const ProfileView = () => import('../views/profile_win.vue')
+const NotFound = () => import('../views/not_found.vue')
 
 const STAFF_ROLES = ['Admin', 'Faculty'] // matches backend UserRole enum
 

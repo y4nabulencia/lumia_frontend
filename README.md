@@ -29,7 +29,7 @@
   - Restored the clear campus view backdrop (`imus_campus_scaled.jpg`) on both Home and About heroes with crisp light/dark gradient scrims.
   - Completely revamped `about_win.vue` with accurate documentation of the local PyMuPDF + MiniLM pipeline, 5-step ingestion flow, and live version changelog.
 - **Scholarly IMRAD Reader** (`detail_win.vue`):
-  - Replaced cramped 2-column justified text with a single `68ch` editorial reading column (`line-height: 1.8`, left-aligned) and full-width zoomable figures/tables.
+  - Added a **`2-Col` / `1-Col`** reader layout toggle (defaulting to **2-column** academic journal layout with `localStorage` persistence), kept figures and captions inline within their body-text column (`max-height: 380px`, click-to-zoom lightbox), and unified `720px` heading/body alignment in `1-Col` mode.
 - **Navigation, Universal Footer & Workspace Views** (`comp_nav.vue`, `comp_footer.vue`, `App.vue`, `explore_win.vue`, `up_win.vue`, `manage_win.vue`):
   - Added a direct **Upload** link in the top navbar for signed-in users and unified its scrolled surface with `var(--navbar-bg)` and a `2px` Emerald accent border.
   - Mounted a full-width 3-column institutional footer universally across all non-auth routes (`Brand`, `Archive & Search`, and role-aware `Workspace`).
@@ -44,6 +44,21 @@
 - **Fixed Introduction Rendering** (`detail_win.vue`): Switched Introduction to render backend `imrad_structured` blocks identically to Methodology and Results & Discussion (fixing exposed `[[SUBHEADING:...]]` tags and missing Figure 1 images).
 - **Fixed Sticky "Available Sections" Sidebar & Scroll-Spy** (`detail_win.vue`): Changed `.detail-page` from `overflow: hidden` to `overflow-x: clip` so the sidebar glides with scroll, fixed `IntersectionObserver` to track actual section IDs, and added `scroll-margin-top: 88px`.
 - **Workspace Cleanup**: Archived unused `home_view_old.vue` into [`for_fut_integ/`](for_fut_integ/INDEX.md) and added `.env` to `.gitignore`.
+
+---
+
+## 📊 Frontend Build & Performance Benchmarks
+
+Measured using `npm run type-check` (`vue-tsc --build`) and `npm run build-only` (`vite build` v7.3.1) before and after route-level code splitting (`src/router/index.ts`) and on-demand dynamic loading of `pdf_export_service.ts`:
+
+| Metric | Before Code-Splitting | After Code-Splitting | Improvement |
+|---|---:|---:|---:|
+| **Initial JS Entry Chunk (`index.js`)** | 749.13 KB *(243.26 KB gzip)* | **162.12 KB** *(58.22 KB gzip)* | **−78.4% raw / −76.1% gzip** |
+| **Initial CSS Chunk (`index.css`)** | 252.19 KB *(39.23 KB gzip)* | **55.43 KB** *(10.38 KB gzip)* | **−78.0% raw / −73.5% gzip** |
+| **On-Demand PDF Export Chunk** | Bundled eagerly in `index.js` | **396.03 KB** *(loaded only on Download PDF)* | Zero impact on initial load |
+| **Per-Route Chunks** (`explore`, `detail`, `upload`, `manage`) | Bundled eagerly | **13.5–80.9 KB** each *(lazy-loaded)* | Faster First Contentful Paint |
+| **Vite Chunk Warnings (`> 500 KB`)** | 1 warning | **0 warnings** | Clean production build (`6.24 s`) |
+| **TypeScript Check (`vue-tsc`)** | 0 errors | **0 errors** | Strict type safety |
 
 ---
 

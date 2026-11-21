@@ -2,9 +2,8 @@
 import { ref, onMounted, watch, computed, nextTick } from 'vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
 import { useAuth } from '../composables/useAuth'
-import { Eye, Award, CheckCircle, Loader2, ChevronRight, Copy, Check, X, FileDown, Bookmark, Sparkles, Info } from 'lucide-vue-next'
+import { Eye, Award, CheckCircle, Loader2, ChevronRight, Copy, Check, X, FileDown, Bookmark, Sparkles, Info, Columns2, AlignJustify } from 'lucide-vue-next'
 import { api, type Paper, type SearchResult } from '../services/api'
-import { pdfExportService } from '../services/pdf_export_service'
 
 // ── Confidence badge helper ────────────────────────────────────────────────────────
 const getConfidence = (score: number): { label: string; cls: string; desc: string } => {
@@ -21,6 +20,12 @@ const recommendations = ref<SearchResult[]>([])
 const loading = ref(true)
 const activeView = ref<'paper' | 'authors'>('paper')
 const activeSection = ref('abstract-section')
+const savedLayout = localStorage.getItem('lumia_reader_layout')
+const readingLayout = ref<'1col' | '2col'>(savedLayout === '1col' ? '1col' : '2col')
+const setReadingLayout = (mode: '1col' | '2col') => {
+  readingLayout.value = mode
+  localStorage.setItem('lumia_reader_layout', mode)
+}
 let observer: IntersectionObserver | null = null
 
 // Engagement state
@@ -321,6 +326,7 @@ const handleDownloadPDF = async () => {
 
   exportLoading.value = true
   try {
+    const { pdfExportService } = await import('../services/pdf_export_service')
     await pdfExportService.downloadPaper(paper.value)
   } catch (err) {
     console.error('Export failed:', err)
@@ -667,7 +673,7 @@ const pyramidTitleLines = computed((): string[] => {
               <span class="bc-active">{{ paper.title.length > 55 ? paper.title.substring(0, 55) + '…' : paper.title }}</span>
             </nav>
 
-            <div class="imrad-journal-page">
+            <div class="imrad-journal-page" :class="readingLayout === '2col' ? 'layout-2col' : 'layout-1col'">
 
               <!-- Sheet 1: Cover / Abstract -->
               <article class="journal-paper-sheet">
@@ -718,6 +724,19 @@ const pyramidTitleLines = computed((): string[] => {
                       <FileDown v-else :size="13" />
                       {{ exportLoading ? 'Generating PDF…' : 'Download PDF' }}
                     </button>
+
+                    <div class="j-layout-toggle" role="group" aria-label="Reading column layout">
+                      <button type="button" class="j-layout-btn" :class="{ active: readingLayout === '2col' }"
+                        title="Two-column journal layout" @click="setReadingLayout('2col')">
+                        <Columns2 :size="13" />
+                        <span>2-Col</span>
+                      </button>
+                      <button type="button" class="j-layout-btn" :class="{ active: readingLayout === '1col' }"
+                        title="Single-column reading layout" @click="setReadingLayout('1col')">
+                        <AlignJustify :size="13" />
+                        <span>1-Col</span>
+                      </button>
+                    </div>
                   </div>
 
                   <!-- Plain Abstract -->
@@ -1495,6 +1514,42 @@ const pyramidTitleLines = computed((): string[] => {
   background: var(--green-dim);
 }
 
+/* 1-Col / 2-Col Reader Layout Toggle */
+.j-layout-toggle {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg-secondary);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.j-layout-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: none;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.36rem 0.65rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.j-layout-btn:hover {
+  color: var(--brand-strong);
+}
+
+.j-layout-btn.active {
+  background: var(--brand-primary);
+  color: #ffffff;
+}
+
 .j-login-hint {
   font-size: 0.78rem;
   font-weight: 600;
@@ -1550,20 +1605,75 @@ const pyramidTitleLines = computed((): string[] => {
   margin: 2.5rem 0;
 }
 
-/* ── Single-Column Editorial IMRAD Body (optimal ~68ch reading measure) ── */
+/* ── IMRAD Body Layouts (Default 2-Col Journal + 1-Col Editorial) ── */
 .journal-body {
   display: block;
   width: 100%;
-  max-width: 68ch;
-  margin: 0 auto;
-  text-align: left;
   box-sizing: border-box;
+}
+
+/* 2-Column Academic Journal Mode (default) */
+.layout-2col .journal-section-heading {
+  max-width: 100%;
+  margin: 2.5rem 0 1.35rem;
+}
+
+.layout-2col .journal-body {
+  column-count: 2;
+  column-gap: 2.35rem;
+  column-rule: 1px solid var(--border-color);
+  max-width: 100%;
+  margin: 0;
+}
+
+.layout-2col .journal-para {
+  font-size: 0.96rem;
+  line-height: 1.72;
+  text-align: justify;
+  hyphens: auto;
+  orphans: 3;
+  widows: 3;
+}
+
+.layout-2col .journal-subheading {
+  break-after: avoid;
+  page-break-after: avoid;
+  font-size: 1.08rem;
+  margin: 1.5rem 0 0.55rem;
+}
+
+.layout-2col .journal-figure {
+  break-inside: avoid;
+  margin: 1.25rem 0;
+}
+
+.layout-2col .journal-figure-caption {
+  break-inside: avoid;
+  text-align: center;
+  margin: -0.65rem 0 1.25rem;
+}
+
+.layout-2col .journal-references-section {
+  max-width: 100%;
+  margin: 2.5rem 0 0;
+}
+
+/* 1-Column Editorial Mode (unified 720px alignment for headings & body) */
+.layout-1col .journal-section-heading,
+.layout-1col .journal-body,
+.layout-1col .journal-references-section {
+  max-width: 720px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.layout-1col .journal-body {
+  text-align: left;
 }
 
 /* References full-width below IMRAD body */
 .journal-references-section {
-  max-width: 68ch;
-  margin: 2.5rem auto 0;
+  margin-top: 2.5rem;
   border-top: 1px solid var(--border-strong);
   padding-top: 2rem;
 }
@@ -1574,8 +1684,7 @@ const pyramidTitleLines = computed((): string[] => {
   font-size: 1.45rem;
   font-weight: 700;
   color: var(--brand-strong);
-  max-width: 68ch;
-  margin: 2.75rem auto 1.25rem;
+  margin: 2.75rem 0 1.25rem;
   padding-bottom: 0.5rem;
   border-bottom: 1.5px solid var(--border-color);
   letter-spacing: -0.01em;
@@ -1624,7 +1733,7 @@ const pyramidTitleLines = computed((): string[] => {
 
 .journal-figure-img {
   max-width: 100%;
-  max-height: 460px;
+  max-height: 380px;
   border-radius: 6px;
   cursor: zoom-in;
   transition: transform 0.2s ease;
@@ -2516,6 +2625,15 @@ const pyramidTitleLines = computed((): string[] => {
   .imrad-journal-page,
   .authors-card-page {
     padding: 2rem 1.5rem;
+  }
+
+  .layout-2col .journal-body {
+    column-count: 1;
+    column-rule: none;
+  }
+
+  .j-layout-toggle {
+    display: none;
   }
 
   .rec-list {
